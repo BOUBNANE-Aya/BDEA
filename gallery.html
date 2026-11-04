@@ -54,11 +54,12 @@
       transition:background .2s,border-color .2s,color .2s;
     }
     .chip.active { border-color:#212677; background:#212677; color:#fff; }
-    .chip:hover:not(.active) { border-color:#9D8EBF; color:#212677; }
+    .chip:hover:not(.active):not(:disabled) { border-color:#9D8EBF; color:#212677; }
+    .chip:disabled { opacity:.38; cursor:default; }
     .chip .chip-count { opacity:.6; font-size:.7em; margin-left:.15em; }
 
-    /* ══ Faceted filters ══ */
-    .gal-filters { display:flex; flex-direction:column; gap:1.1rem; margin-bottom:1.5rem; }
+    /* ══ Faceted filters: brand, then seats, then category ══ */
+    .gal-filters { display:flex; flex-direction:column; gap:1.1rem; margin-bottom:1.75rem; }
     .facet[hidden] { display:none; }
     .facet-label {
       font-size:.65rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
@@ -66,13 +67,14 @@
     }
     .facet-chips { display:flex; flex-wrap:wrap; gap:.5rem; }
     .facet-chips .chip { display:inline-flex; align-items:center; gap:.45rem; }
+    .facet--brand .chip { padding:.55rem 1.3rem; font-size:.875rem; font-weight:600; }
+    .facet--brand { padding-bottom:1.1rem; border-bottom:1px solid #ECEAF2; }
     .chip-dot {
       width:12px; height:12px; border-radius:50%; flex-shrink:0;
       border:1px solid rgba(5,0,98,.18);
     }
-    .chip.active .chip-dot { border-color:rgba(255,255,255,.55); }
 
-    .gal-summary { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+    .gal-summary { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-bottom:1.75rem; }
     #gal-count { font-size:.8125rem; color:#6B6B86; }
     #gal-count b { color:#050062; font-weight:600; }
     #gal-reset {
@@ -82,47 +84,156 @@
     #gal-reset:hover { color:#212677; }
     #gal-reset[hidden] { display:none; }
 
-    /* ══ Gallery grid ══ */
+    /* ══ Album grid: one stack of photos per model / colour ══ */
     .gal-grid {
-      display:grid; grid-template-columns:repeat(2,1fr); gap:.75rem;
+      list-style:none; margin:0; padding:0;
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.6rem .85rem;
     }
-    @media(min-width:640px)  { .gal-grid{ grid-template-columns:repeat(3,1fr);} }
-    @media(min-width:1024px) { .gal-grid{ grid-template-columns:repeat(4,1fr); gap:1rem;} }
-    .gal-tile {
-      position:relative; overflow:hidden; border-radius:12px; background:#ECEAF2;
-      aspect-ratio:4/3; display:block; cursor:pointer; border:none; padding:0; width:100%;
-    }
-    .gal-tile > img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s cubic-bezier(.16,1,.3,1); }
-    .gal-tile:hover > img { transform:scale(1.07); }
-    .gal-overlay {
-      position:absolute; inset:0; border-radius:12px;
-      background:linear-gradient(to top,rgba(5,0,98,.85) 0%,rgba(33,38,119,.35) 45%,transparent 75%);
-      display:flex; flex-direction:column; justify-content:flex-end;
-      padding:.7rem .85rem; opacity:0; transform:translateY(6px);
-      transition:opacity .25s,transform .25s;
-    }
-    .gal-tile:hover .gal-overlay, .gal-tile:focus-visible .gal-overlay { opacity:1; transform:translateY(0); }
-    .gal-cat { font-size:.58rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#9D8EBF; margin-bottom:.1rem; }
-    .gal-sub { font-family:'Clash Display',sans-serif; font-weight:600; font-size:.78rem; color:#fff; line-height:1.25; }
-    .gal-empty { display:none; }
+    @media(min-width:640px)  { .gal-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.1rem 1.25rem; } }
+    @media(min-width:1024px) { .gal-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:2.4rem 1.5rem; } }
+    .gal-grid > li { animation:stackIn .6s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--i,0) * 45ms); }
+    @keyframes stackIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
 
-    /* ══ Load more ══ */
-    #gal-loadmore:disabled { opacity:.4; cursor:default; }
+    /* The whole album is one button. The top padding (10% of the width = 13% of a 4:3
+       card's height) is the room the back photos peek into, so the front photo keeps
+       the size the single tiles had. */
+    .stack {
+      display:block; width:100%; margin:0; padding:10% 0 0; border:0; background:none;
+      font:inherit; color:inherit; text-align:left; cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .stack:focus-visible { outline:none; }
+    .stack-deck { position:relative; display:block; aspect-ratio:4/3; transition:transform .2s; }
+    .stack-card {
+      position:absolute; inset:0; display:block; overflow:hidden; border-radius:12px; background:#ECEAF2;
+      transform-origin:50% 0;
+      box-shadow:0 1px 2px rgba(5,0,98,.08), 0 14px 28px -16px rgba(5,0,98,.5);
+      transition:transform .6s cubic-bezier(.16,1,.3,1), box-shadow .6s cubic-bezier(.16,1,.3,1);
+    }
+    .stack-card img {
+      width:100%; height:100%; object-fit:cover; display:block;
+      transition:transform .7s cubic-bezier(.16,1,.3,1);
+    }
+    /* Depth: back photos sit higher, narrower and tinted with the brand ink. */
+    .stack-card::after {
+      content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.28);
+      transition:background-color .6s;
+    }
+    .stack-card.is-front { z-index:3; }
+    .stack-card.is-back1 { z-index:2; transform:translateY(-6.5%) scale(.92); }
+    .stack-card.is-back2 { z-index:1; transform:translateY(-13%) scale(.84); }
+    .stack-card.is-back1::after { background-color:rgba(5,0,98,.26); }
+    .stack-card.is-back2::after { background-color:rgba(5,0,98,.44); }
+    @media (hover:hover) {
+      /* Hover fans the pack open, like lifting the top photos of a deck. */
+      .stack:hover .stack-card.is-back1 { transform:translate(-4%,-10.5%) rotate(-3deg) scale(.93); }
+      .stack:hover .stack-card.is-back2 { transform:translate(4%,-18%) rotate(3deg) scale(.86); }
+      .stack:hover .stack-card.is-back1::after { background-color:rgba(5,0,98,.12); }
+      .stack:hover .stack-card.is-back2::after { background-color:rgba(5,0,98,.24); }
+      .stack:hover .stack-card.is-front img { transform:scale(1.05); }
+      .stack:hover .stack-title { color:#212677; }
+    }
+    .stack:active .stack-deck { transform:scale(.985); }
+    .stack:focus-visible .stack-card.is-front {
+      box-shadow:0 0 0 3px #FFFAFA, 0 0 0 5px #7660A8, 0 14px 28px -16px rgba(5,0,98,.5);
+    }
+    .stack-count {
+      position:absolute; right:.55rem; bottom:.55rem; z-index:1;
+      display:inline-flex; align-items:center; gap:.3rem; padding:.32rem .55rem .32rem .5rem;
+      border-radius:999px; background:rgba(5,0,98,.58); color:#fff;
+      font-size:.7rem; font-weight:600; line-height:1; font-variant-numeric:tabular-nums;
+      backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    }
+    .stack-info { display:block; padding-top:.85rem; }
+    .stack-brand {
+      display:block; font-size:.6rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:#7660A8;
+    }
+    .stack-title {
+      display:block; margin-top:.2rem; font-family:'Clash Display',sans-serif; font-weight:600;
+      font-size:.98rem; line-height:1.25; word-spacing:.12em; color:#050062; transition:color .2s;
+    }
+    .stack-meta {
+      display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .45rem; margin-top:.3rem;
+      font-size:.75rem; color:#6B6B86;
+    }
+    .stack-meta .chip-dot { width:10px; height:10px; }
+    @media(max-width:639px) {
+      .stack-title { font-size:.86rem; }
+      .stack-meta { font-size:.7rem; }
+      .stack-count { right:.4rem; bottom:.4rem; font-size:.65rem; }
+    }
 
-    /* ══ Shared lightbox ══ */
-    #bdea-lb { display:none; position:fixed; inset:0; z-index:9999; background:#fff; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:1.5rem; }
+    .gal-empty { text-align:center; padding:3.5rem 1rem 1.5rem; }
+    .gal-empty[hidden] { display:none; }
+
+    /* ══ Album viewer: big photo on white, the rest of the album in a strip below ══ */
+    #bdea-lb { display:none; position:fixed; inset:0; z-index:9999; background:#fff; flex-direction:column; }
     #bdea-lb.open { display:flex; }
-    #bdea-lb-img { max-width:90vw; max-height:82vh; object-fit:contain; border-radius:10px; box-shadow:0 18px 60px rgba(5,0,98,.22); display:block; }
-    #bdea-lb-cap { position:absolute; bottom:1.25rem; left:50%; transform:translateX(-50%); color:#6B6B86; font-size:.78rem; white-space:nowrap; pointer-events:none; }
-    #bdea-lb-count { position:absolute; top:1.4rem; left:50%; transform:translateX(-50%); color:#9D8EBF; font-size:.72rem; font-variant-numeric:tabular-nums; }
-    #bdea-lb-close { position:absolute; top:1.25rem; right:1.25rem; width:40px; height:40px; border-radius:50%; background:rgba(5,0,98,.07); border:none; color:#050062; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-    #bdea-lb-prev,#bdea-lb-next { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; background:rgba(5,0,98,.07); border:none; color:#050062; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-    #bdea-lb-prev { left:1.25rem; }
-    #bdea-lb-next { right:1.25rem; }
-    #bdea-lb-close:hover,#bdea-lb-prev:hover,#bdea-lb-next:hover { background:rgba(5,0,98,.14); }
+    .lb-bar {
+      display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;
+      padding:max(1rem, env(safe-area-inset-top)) 1.25rem .5rem;
+    }
+    .lb-head { min-width:0; }
+    .lb-brand { font-size:.62rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:#7660A8; }
+    .lb-title { margin-top:.15rem; font-family:'Clash Display',sans-serif; font-weight:600; font-size:1.2rem; line-height:1.2; word-spacing:.1em; color:#050062; }
+    .lb-meta { margin-top:.2rem; font-size:.78rem; color:#6B6B86; }
+    .lb-side { display:flex; align-items:center; gap:.9rem; flex-shrink:0; }
+    #lb-count { font-size:.75rem; color:#9D8EBF; font-variant-numeric:tabular-nums; }
+    .lb-btn {
+      width:42px; height:42px; border-radius:50%; flex-shrink:0; border:none; cursor:pointer;
+      background:rgba(5,0,98,.07); color:#050062; display:flex; align-items:center; justify-content:center;
+      transition:background .2s;
+    }
+    .lb-btn:hover { background:rgba(5,0,98,.14); }
+    .lb-stage {
+      position:relative; flex:1; min-height:0; display:flex; align-items:center; justify-content:center;
+      padding:.5rem 4.5rem;
+    }
+    #lb-img {
+      display:block; width:auto; height:auto; max-width:min(100%,1400px); max-height:100%;
+      object-fit:contain; border-radius:10px; background:#F4F2F9;
+      box-shadow:0 18px 60px rgba(5,0,98,.22); user-select:none; -webkit-user-drag:none;
+    }
+    /* Every photo is 3:2, so the frame is fixed to the largest 3:2 box the stage can
+       hold: the 600px preview and the 1400px file then occupy exactly the same box. */
+    @supports (width:1cqw) {
+      .lb-stage { container-type:size; }
+      #lb-img { width:min(100cqw, 150cqh, 1400px); aspect-ratio:3/2; max-width:none; max-height:none; object-fit:cover; }
+    }
+    .lb-nav { position:absolute; top:50%; transform:translateY(-50%); }
+    .lb-prev { left:1.25rem; }
+    .lb-next { right:1.25rem; }
+    .lb-strip {
+      position:relative; display:flex; overflow-x:auto; overscroll-behavior-x:contain;
+      scroll-snap-type:x proximity; scrollbar-width:thin; scrollbar-color:#D9D5E6 transparent;
+      padding:.85rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+    }
+    /* auto margins centre a short strip but never push a long one out of reach */
+    #lb-thumbs { display:flex; gap:.55rem; margin:0 auto; padding:4px; }
+    .lb-thumb {
+      flex:0 0 auto; width:104px; aspect-ratio:3/2; padding:0; border:0; border-radius:8px;
+      overflow:hidden; cursor:pointer; background:#ECEAF2; scroll-snap-align:center;
+      opacity:.5; outline:2px solid transparent; outline-offset:2px;
+      transition:opacity .2s, outline-color .2s;
+    }
+    .lb-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .lb-thumb:hover { opacity:.85; }
+    .lb-thumb[aria-current="true"] { opacity:1; outline-color:#212677; }
+    @media(max-width:639px) {
+      .lb-bar { padding-left:1rem; padding-right:1rem; }
+      .lb-title { font-size:1rem; }
+      .lb-stage { padding:.25rem .75rem; }
+      .lb-nav { width:38px; height:38px; background:rgba(255,255,255,.88); box-shadow:0 2px 10px rgba(5,0,98,.15); }
+      .lb-prev { left:.4rem; }
+      .lb-next { right:.4rem; }
+      .lb-strip { padding-left:.75rem; padding-right:.75rem; }
+      .lb-thumb { width:76px; }
+    }
 
     @media(prefers-reduced-motion:reduce){
-      .gal-tile > img, .gal-overlay { transition:none!important; }
+      .gal-grid > li { animation:none; }
+      .stack-card, .stack-card img, .stack-card::after { transition:none!important; }
     }
   </style>
 </head>
@@ -199,7 +310,7 @@
       Toutes nos réalisations, en images.
     </h1>
     <p data-reveal data-delay="2" class="mt-5 text-white/60 text-lg max-w-2xl leading-relaxed">
-      <span id="gal-total">290</span> photos de nos aménagements — Mercedes-Benz, Volkswagen, Renault Master, Iveco, JAC — et de nos équipes en atelier, du châssis à la livraison.
+      <span id="gal-total">31</span> aménagements intérieurs, album par album — Mercedes-Benz, Volkswagen, Renault, Iveco, JAC — et nos équipes en atelier, du châssis à la livraison.
     </p>
   </div>
 </section>
@@ -209,28 +320,22 @@
   <div class="max-w-7xl mx-auto px-5">
 
     <div class="gal-filters" id="gal-filters">
-      <!-- Facet 1 — vehicle / category (always visible) -->
-      <div class="facet" id="facet-v">
-        <p class="facet-label">Véhicule</p>
-        <div class="facet-chips" role="group" aria-label="Filtrer par véhicule"></div>
+      <!-- Row 1 — brand -->
+      <div class="facet facet--brand" id="facet-v">
+        <p class="facet-label" id="facet-v-label">Marque</p>
+        <div class="facet-chips" role="group" aria-labelledby="facet-v-label"></div>
       </div>
 
-      <!-- Facet 2 — colour (only for vehicles that have colour variants) -->
-      <div class="facet" id="facet-c" hidden>
-        <p class="facet-label">Couleur</p>
-        <div class="facet-chips" role="group" aria-label="Filtrer par couleur"></div>
+      <!-- Row 2 — seats (multi-select; counts come from the "- N P" folder names) -->
+      <div class="facet" id="facet-p">
+        <p class="facet-label" id="facet-p-label">Nombre de places</p>
+        <div class="facet-chips" role="group" aria-labelledby="facet-p-label"></div>
       </div>
 
-      <!-- Facet 3 — seats (only where the folders record a seat count) -->
-      <div class="facet" id="facet-p" hidden>
-        <p class="facet-label">Nombre de places</p>
-        <div class="facet-chips" role="group" aria-label="Filtrer par nombre de places"></div>
-      </div>
-
-      <!-- Facet 4 — what it was built for -->
+      <!-- Row 3 — what the vehicle was built for -->
       <div class="facet" id="facet-u">
-        <p class="facet-label">Type d'aménagement</p>
-        <div class="facet-chips" role="group" aria-label="Filtrer par type d'aménagement"></div>
+        <p class="facet-label" id="facet-u-label">Catégorie</p>
+        <div class="facet-chips" role="group" aria-labelledby="facet-u-label"></div>
       </div>
     </div>
 
@@ -242,18 +347,22 @@
       </button>
     </div>
 
-    <div class="gal-grid" id="gal-grid" role="list" aria-label="Photos de réalisations BDEA Carrosserie">
+    <ul class="gal-grid" id="gal-grid" aria-label="Albums de réalisations BDEA Carrosserie">
       <!-- populated by JS -->
+    </ul>
+
+    <div id="gal-none" class="gal-empty" hidden>
+      <p class="font-display font-semibold text-brand-ink text-lg">Aucun album ne correspond à ces filtres.</p>
+      <p class="mt-2 text-brand-mist text-sm max-w-md mx-auto">Essayez une autre combinaison de filtres.</p>
+      <a href="contact.html" class="inline-flex items-center gap-1.5 mt-4 text-sm font-medium text-brand-blue hover:text-brand-purple transition-colors">
+        Parlez-nous de votre projet
+        <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h14M9 2l6 6-6 6"/></svg>
+      </a>
     </div>
 
-    <p id="gal-none" class="gal-empty text-center text-brand-mist py-16">
-      Aucune photo ne correspond à ces filtres.
-      <a href="contact.html" class="text-brand-blue underline underline-offset-2">Parlez-nous de votre projet</a>.
-    </p>
-
-    <div class="mt-10 text-center">
+    <div class="mt-12 text-center">
       <button id="gal-loadmore" class="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-brand-line text-brand-blue font-medium hover:border-brand-blue hover:bg-brand-blue/[0.03] transition-colors">
-        Charger plus de photos
+        Afficher plus d'albums
         <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 13h12"/></svg>
       </button>
     </div>
@@ -277,20 +386,33 @@
 
 </main>
 
-<!-- ===== Shared lightbox ===== -->
-<div id="bdea-lb" role="dialog" aria-modal="true" aria-label="Visionneuse d'images">
-  <span id="bdea-lb-count"></span>
-  <img id="bdea-lb-img" src="" alt="" width="1200" height="800">
-  <p id="bdea-lb-cap"></p>
-  <button id="bdea-lb-close" aria-label="Fermer">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg>
-  </button>
-  <button id="bdea-lb-prev" aria-label="Image précédente">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2L4 8l6 6"/></svg>
-  </button>
-  <button id="bdea-lb-next" aria-label="Image suivante">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2l6 6-6 6"/></svg>
-  </button>
+<!-- ===== Album viewer ===== -->
+<div id="bdea-lb" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="lb-bar">
+    <div class="lb-head">
+      <p class="lb-brand" id="lb-brand"></p>
+      <h2 class="lb-title" id="lb-title"></h2>
+      <p class="lb-meta" id="lb-meta"></p>
+    </div>
+    <div class="lb-side">
+      <span id="lb-count" aria-live="polite"></span>
+      <button class="lb-btn" id="lb-close" type="button" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lb-stage">
+    <img id="lb-img" alt="" width="1400" height="933">
+    <button class="lb-btn lb-nav lb-prev" id="lb-prev" type="button" aria-label="Photo précédente">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2L4 8l6 6"/></svg>
+    </button>
+    <button class="lb-btn lb-nav lb-next" id="lb-next" type="button" aria-label="Photo suivante">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <div class="lb-strip" id="lb-strip">
+    <div id="lb-thumbs"></div>
+  </div>
 </div>
 
 <!-- ===== Footer ===== -->
@@ -388,287 +510,340 @@
 document.addEventListener('DOMContentLoaded', function () {
   if (typeof GALLERY === 'undefined') return;
 
-  var DATA    = GALLERY.items;
-  var VEHICLE = GALLERY.vehicles;
-  var COLOR   = GALLERY.colors;
-  var USAGE   = GALLERY.usages;
+  var ALBUMS = GALLERY.albums;
+  var BRAND  = GALLERY.brands;
+  var CAT    = GALLERY.categories;
+  var COLOR  = GALLERY.colors;
+  var B_ORDER = Object.keys(BRAND);
+  var C_ORDER = Object.keys(CAT);
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
 
-  /* Order the facet values appear in. */
-  var V_ORDER = ['sprinter', 'crafter', 'master', 'iveco', 'jac'];
-  var C_ORDER = ['noir', 'noir-premium', 'gris', 'marron', 'marron-noir', 'bordo', 'rouge'];
-  var U_ORDER = ['tourisme', 'scolaire', 'personnel', 'vip', 'atelier'];
+  /* Links written before the brand filter name a vehicle model (?v=sprinter). */
+  var V_ALIAS = { sprinter: 'mercedes', crafter: 'volkswagen', master: 'renault' };
 
-  /* Active selection. null = "Tous" for that facet. */
-  var sel = { v: null, c: null, p: [], u: null };   /* p is multi-select */
+  /* Seat counts present in the data, ascending. */
+  var SEATS = [];
+  ALBUMS.forEach(function (a) { if (a.seats && SEATS.indexOf(a.seats) === -1) SEATS.push(a.seats); });
+  SEATS.sort(function (a, b) { return a - b; });
 
-  /* ── URL <-> state, so service pages can deep-link a pre-filtered view ── */
+  /* Albums per category across the whole gallery: a category with none is not offered. */
+  var CAT_TOTAL = {};
+  ALBUMS.forEach(function (a) { a.cats.forEach(function (k) { CAT_TOTAL[k] = (CAT_TOTAL[k] || 0) + 1; }); });
+
+  /* Active selection: v = brand, p = seats (multi-select), u = category. */
+  var sel = { v: null, p: [], u: null };
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function photo(album, n, size) { return album.dir + '/' + n + '-' + (size || 600) + '.webp'; }
+  function brandOf(album) { return album.brand ? BRAND[album.brand] : 'Atelier BDEA'; }
+  function metaOf(album) {
+    var bits = [];
+    if (album.seats) bits.push(album.seats + ' places');
+    album.cats.forEach(function (k) { if (k !== 'atelier') bits.push(CAT[k].short); });
+    return bits;
+  }
+
+  /* ── URL <-> state, so other pages can deep-link a pre-filtered view ── */
   function readURL() {
     var q = new URLSearchParams(location.search);
-    var v = q.get('v'), c = q.get('c'), p = q.get('p'), u = q.get('u');
-    if (v && (VEHICLE[v] || v === 'atelier')) sel.v = v;
-    if (c && COLOR[c]) sel.c = c;
-    if (p) sel.p = p.split(',').filter(function (s) { return /^\d+$/.test(s); })
-                    .map(function (s) { return parseInt(s, 10); });
-    if (u && USAGE[u]) sel.u = u;
+    var v = q.get('v'), p = q.get('p'), u = q.get('u');
+    if (v === 'atelier' && !u) u = 'atelier';           /* old ?v=atelier */
+    if (v && own(V_ALIAS, v)) v = V_ALIAS[v];
+    if (v && own(BRAND, v)) sel.v = v;
+    if (p) p.split(',').forEach(function (s) {
+      var n = /^\d+$/.test(s) ? parseInt(s, 10) : NaN;
+      if (SEATS.indexOf(n) !== -1 && sel.p.indexOf(n) === -1) sel.p.push(n);
+    });
+    sel.p.sort(function (a, b) { return a - b; });
+    if (u && own(CAT, u) && CAT_TOTAL[u]) sel.u = u;
   }
   function writeURL() {
-    var q = new URLSearchParams();
-    if (sel.v) q.set('v', sel.v);
-    if (sel.c) q.set('c', sel.c);
-    if (sel.p.length) q.set('p', sel.p.join(','));
-    if (sel.u) q.set('u', sel.u);
-    var qs = q.toString();
-    history.replaceState(null, '', qs ? location.pathname + '?' + qs : location.pathname);
+    var q = [];
+    if (sel.v) q.push('v=' + sel.v);
+    if (sel.p.length) q.push('p=' + sel.p.join(','));
+    if (sel.u) q.push('u=' + sel.u);
+    history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : ''));
   }
 
-  /* An item belongs to the "atelier" pseudo-vehicle when it has no vehicle. */
-  function vehicleOf(item) { return item.v || (item.usage && item.usage[0] === 'atelier' ? 'atelier' : null); }
-
-  /* Match against every facet except `skip` — that's what powers the counts:
-     each chip shows how many photos you would get if you picked it. */
-  function matches(item, state, skip) {
-    if (skip !== 'v' && state.v && vehicleOf(item) !== state.v) return false;
-    if (skip !== 'c' && state.c && item.color !== state.c) return false;
-    if (skip !== 'p' && state.p && state.p.length && state.p.indexOf(item.seats) === -1) return false;
-    if (skip !== 'u' && state.u && (!item.usage || item.usage.indexOf(state.u) === -1)) return false;
+  function matches(a, st) {
+    if (st.v && a.brand !== st.v) return false;
+    if (st.p.length && st.p.indexOf(a.seats) === -1) return false;
+    if (st.u && a.cats.indexOf(st.u) === -1) return false;
     return true;
   }
+  /* How many albums picking `value` in `facet` would show, the other facets unchanged. */
   function countFor(facet, value) {
-    var probe = { v: sel.v, c: sel.c, p: sel.p, u: sel.u };
+    var probe = { v: sel.v, p: sel.p, u: sel.u };
     probe[facet] = facet === 'p' ? (value === null ? [] : [value]) : value;
     var n = 0;
-    for (var i = 0; i < DATA.length; i++) if (matches(DATA[i], probe)) n++;
+    for (var i = 0; i < ALBUMS.length; i++) if (matches(ALBUMS[i], probe)) n++;
     return n;
   }
 
-  /* ── Chip building ── */
+  /* ── Filter chips ── */
   function isActive(facet, value) {
     if (facet !== 'p') return sel[facet] === value;
     return value === null ? sel.p.length === 0 : sel.p.indexOf(value) !== -1;
   }
-
-  function chip(facet, value, label, count, dot) {
-    var b = document.createElement('button');
-    b.type = 'button';
+  /* A chip that would show nothing is greyed out instead of hidden, so the rows
+     never jump around. */
+  function chip(facet, value, label, count) {
     var on = isActive(facet, value);
-    b.className = 'chip' + (on ? ' active' : '');
-    b.dataset.facet = facet;
-    b.dataset.value = value === null ? '' : String(value);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    var html = '';
-    if (dot) html += '<span class="chip-dot" style="background:' + dot + '"></span>';
-    html += label + ' <span class="chip-count">(' + count + ')</span>';
-    b.innerHTML = html;
-    return b;
+    var off = !on && count === 0;
+    return '<button type="button" class="chip' + (on ? ' active' : '') + '" data-facet="' + facet +
+      '" data-value="' + (value === null ? '' : value) + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + '>' +
+      esc(label) + (off ? '' : ' <span class="chip-count">(' + count + ')</span>') +
+      '</button>';
   }
 
+  var filtersEl = document.getElementById('gal-filters');
   var facetEls = {
     v: document.querySelector('#facet-v .facet-chips'),
-    c: document.querySelector('#facet-c .facet-chips'),
     p: document.querySelector('#facet-p .facet-chips'),
     u: document.querySelector('#facet-u .facet-chips')
   };
 
   function renderFacets() {
-    /* Vehicle — counted ignoring colour/seats, which are vehicle-specific: otherwise
-       picking "18 places" would zero out every other vehicle and strand the user. */
-    function vehicleCount(value) {
-      var probe = { v: value, c: null, p: null, u: sel.u };
-      var n = 0;
-      for (var i = 0; i < DATA.length; i++) if (matches(DATA[i], probe)) n++;
-      return n;
+    /* Rebuilding the chips drops focus: remember which one was pressed. */
+    var f = document.activeElement;
+    var keep = f && f.classList && f.classList.contains('chip') ? { facet: f.dataset.facet, value: f.dataset.value } : null;
+
+    var html = chip('v', null, 'Toutes', countFor('v', null));
+    B_ORDER.forEach(function (k) { html += chip('v', k, BRAND[k], countFor('v', k)); });
+    facetEls.v.innerHTML = html;
+
+    facetEls.p.parentElement.hidden = !SEATS.length;
+    html = chip('p', null, 'Toutes', countFor('p', null));
+    SEATS.forEach(function (n) { html += chip('p', n, n + ' places', countFor('p', n)); });
+    facetEls.p.innerHTML = html;
+
+    html = chip('u', null, 'Toutes', countFor('u', null));
+    C_ORDER.forEach(function (k) { if (CAT_TOTAL[k]) html += chip('u', k, CAT[k].label, countFor('u', k)); });
+    facetEls.u.innerHTML = html;
+
+    if (keep) {
+      var row = facetEls[keep.facet];
+      var again = row.querySelector('.chip[data-value="' + keep.value + '"]');
+      (again && !again.disabled ? again : row.querySelector('.chip')).focus();
     }
-    var vBox = facetEls.v;
-    vBox.innerHTML = '';
-    vBox.appendChild(chip('v', null, 'Tous', vehicleCount(null)));
-    V_ORDER.forEach(function (key) {
-      var n = vehicleCount(key);
-      if (n) vBox.appendChild(chip('v', key, VEHICLE[key], n));
-    });
-    var atelier = vehicleCount('atelier');
-    if (atelier) vBox.appendChild(chip('v', 'atelier', 'Atelier & équipe', atelier));
-
-    /* Colour / seats — contextual: only values that exist in the current vehicle. */
-    function renderContextual(facet, order, labelOf, dotOf) {
-      var box = facetEls[facet];
-      var wrap = box.parentElement;
-      box.innerHTML = '';
-      var available = order.filter(function (val) { return countFor(facet, val) > 0; });
-      /* Hide the whole row unless it actually narrows something down. */
-      if (available.length < 2) {
-        wrap.hidden = true;
-        if (facet === 'p') sel.p = [];
-        else if (sel[facet] && available.indexOf(sel[facet]) === -1) sel[facet] = null;
-        return;
-      }
-      wrap.hidden = false;
-      box.appendChild(chip(facet, null, 'Toutes', countFor(facet, null)));
-      available.forEach(function (val) {
-        box.appendChild(chip(facet, val, labelOf(val), countFor(facet, val), dotOf ? dotOf(val) : null));
-      });
-    }
-
-    renderContextual('c', C_ORDER,
-      function (k) { return COLOR[k].label; },
-      function (k) { return COLOR[k].swatch; });
-
-    var seatValues = [];
-    DATA.forEach(function (i) { if (i.seats && seatValues.indexOf(i.seats) === -1) seatValues.push(i.seats); });
-    seatValues.sort(function (a, b) { return a - b; });
-    renderContextual('p', seatValues, function (n) { return n + ' places'; });
-
-    /* Usage — always shown. */
-    var uBox = facetEls.u;
-    uBox.innerHTML = '';
-    uBox.appendChild(chip('u', null, 'Tous', countFor('u', null)));
-    U_ORDER.forEach(function (key) {
-      var n = countFor('u', key);
-      if (n) uBox.appendChild(chip('u', key, USAGE[key], n));
-    });
   }
 
-  /* ── Grid ── */
-  var gridEl = document.getElementById('gal-grid');
-  var noneEl = document.getElementById('gal-none');
+  /* ── Album grid ── */
+  var gridEl  = document.getElementById('gal-grid');
+  var noneEl  = document.getElementById('gal-none');
   var countEl = document.getElementById('gal-count');
   var resetEl = document.getElementById('gal-reset');
-  var loadMoreBtn = document.getElementById('gal-loadmore');
-  var PAGE_SIZE = 24;
-  var currentSet = [];
+  var moreBtn = document.getElementById('gal-loadmore');
+  var PAGE = 12;
+  var current = [];
   var shown = 0;
 
-  function esc(s) { return String(s).replace(/"/g, '&quot;'); }
+  var STACK_ICON = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' +
+    '<rect x="1.5" y="4.5" width="10" height="10" rx="2"/><path d="M4.5 1.5H12a2.5 2.5 0 0 1 2.5 2.5v7.5"/></svg>';
 
-  function tileHTML(item, idx) {
-    var bits = [];
-    if (item.colorLabel) bits.push(item.colorLabel);
-    if (item.seats) bits.push(item.seats + ' places');
-    var meta = item.vLabel || (item.usage && item.usage[0] === 'atelier' ? 'Atelier' : 'BDEA');
-    var caption = item.sub + (item.n ? ' · ' + item.n : '');
-    return '<button class="gal-tile" data-idx="' + idx + '" role="listitem" aria-label="' + esc(caption) + '">' +
-      '<img src="' + item.src + '" alt="' + esc(caption) + '" loading="lazy" width="400" height="300">' +
-      '<span class="gal-overlay"><span class="gal-cat">' + esc(meta) + '</span>' +
-      '<span class="gal-sub">' + esc(item.sub + (bits.length ? ' — ' + bits.join(' · ') : '')) + '</span></span>' +
-      '</button>';
+  /* One album = a deck: the cover in front, the next two photos peeking out behind. */
+  function albumHTML(a, idx, nth) {
+    var n = a.photos.length;
+    var cards = '';
+    for (var k = Math.min(2, n - 1); k >= 1; k--) {
+      cards += '<span class="stack-card is-back' + k + '"><img src="' + esc(photo(a, a.photos[k])) +
+        '" alt="" loading="lazy" decoding="async" width="600" height="400"></span>';
+    }
+    cards += '<span class="stack-card is-front"><img src="' + esc(photo(a, a.photos[0])) + '" alt="' + esc(a.title) +
+      '" loading="lazy" decoding="async" width="600" height="400"><span class="stack-count">' + STACK_ICON + n + '</span></span>';
+
+    var meta = metaOf(a);
+    var dot = a.color ? '<span class="chip-dot" style="background:' + esc(COLOR[a.color].swatch) + '"></span>' : '';
+    var label = a.title + ' — ' + brandOf(a) + (meta.length ? ', ' + meta.join(', ') : '') + ' — ' + n + ' photos';
+    return '<li style="--i:' + nth + '"><button type="button" class="stack" data-album="' + idx + '" aria-label="' + esc(label) + '">' +
+      '<span class="stack-deck">' + cards + '</span>' +
+      '<span class="stack-info"><span class="stack-brand">' + esc(brandOf(a)) + '</span>' +
+      '<span class="stack-title">' + esc(a.title) + '</span>' +
+      (dot || meta.length ? '<span class="stack-meta">' + dot + esc(meta.join(' · ')) + '</span>' : '') +
+      '</span></button></li>';
   }
 
   function renderMore() {
-    var next = currentSet.slice(shown, shown + PAGE_SIZE);
+    var next = current.slice(shown, shown + PAGE);
     var html = '';
-    next.forEach(function (item, i) { html += tileHTML(item, shown + i); });
+    next.forEach(function (a, i) { html += albumHTML(a, shown + i, i); });
     gridEl.insertAdjacentHTML('beforeend', html);
     shown += next.length;
-    loadMoreBtn.style.display = shown >= currentSet.length ? 'none' : '';
-    bindTiles();
+    moreBtn.style.display = shown >= current.length ? 'none' : '';
   }
 
-  function apply(pushUrl) {
-    currentSet = DATA.filter(function (i) { return matches(i, sel); });
+  function apply() {
+    current = ALBUMS.filter(function (a) { return matches(a, sel); });
     shown = 0;
     gridEl.innerHTML = '';
-    noneEl.style.display = currentSet.length ? 'none' : 'block';
-    loadMoreBtn.style.display = currentSet.length ? '' : 'none';
 
     var active = [];
-    if (sel.v) active.push(sel.v === 'atelier' ? 'Atelier & équipe' : VEHICLE[sel.v]);
-    if (sel.c) active.push(COLOR[sel.c].label);
+    if (sel.v) active.push(BRAND[sel.v]);
     if (sel.p.length) active.push(sel.p.join(' · ') + ' places');
-    if (sel.u) active.push(USAGE[sel.u]);
-    countEl.innerHTML = '<b>' + currentSet.length + '</b> photo' + (currentSet.length > 1 ? 's' : '') +
-      (active.length ? ' — ' + active.join(' · ') : '');
-    resetEl.hidden = active.length === 0;
+    if (sel.u) active.push(CAT[sel.u].label);
+    var photos = current.reduce(function (s, a) { return s + a.photos.length; }, 0);
+    countEl.innerHTML = '<b>' + current.length + '</b> album' + (current.length > 1 ? 's' : '') +
+      ' · ' + photos + ' photo' + (photos > 1 ? 's' : '') + (active.length ? ' — ' + esc(active.join(' · ')) : '');
+    resetEl.hidden = !active.length;
+
+    noneEl.hidden = current.length > 0;
 
     renderFacets();
     renderMore();
-    if (pushUrl !== false) writeURL();
+    writeURL();
   }
 
-  /* One delegated listener covers every facet row. */
-  document.getElementById('gal-filters').addEventListener('click', function (e) {
+  filtersEl.addEventListener('click', function (e) {
     var btn = e.target.closest('.chip');
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     var facet = btn.dataset.facet;
     var raw = btn.dataset.value;
     var value = raw === '' ? null : (facet === 'p' ? parseInt(raw, 10) : raw);
     if (facet === 'p') {
       if (value === null) { if (!sel.p.length) return; sel.p = []; }
-      else {
-        var at = sel.p.indexOf(value);
-        if (at === -1) sel.p = sel.p.concat([value]).sort(function (a, b) { return a - b; });
-        else sel.p = sel.p.slice(0, at).concat(sel.p.slice(at + 1));
-      }
+      else if (sel.p.indexOf(value) === -1) sel.p = sel.p.concat([value]).sort(function (a, b) { return a - b; });
+      else sel.p = sel.p.filter(function (n) { return n !== value; });
     } else {
       if (sel[facet] === value) return;
       sel[facet] = value;
     }
-    /* Switching vehicle drops colour/seat picks that no longer apply. */
-    if (facet === 'v') { sel.c = null; sel.p = []; }
     apply();
   });
-
   resetEl.addEventListener('click', function () {
-    sel = { v: null, c: null, p: [], u: null };
+    sel = { v: null, p: [], u: null };
     apply();
   });
-  loadMoreBtn.addEventListener('click', renderMore);
+  moreBtn.addEventListener('click', renderMore);
+  gridEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.stack');
+    if (b) openAlbum(current[parseInt(b.dataset.album, 10)]);
+  });
 
-  /* ── Lightbox ── */
-  var bdLb = document.getElementById('bdea-lb');
-  var bdLbImg = document.getElementById('bdea-lb-img');
-  var bdLbCap = document.getElementById('bdea-lb-cap');
-  var bdLbCount = document.getElementById('bdea-lb-count');
-  var lbIdx = 0, lbLast = null;
+  /* ── Album viewer: big photo on white, the album in a scrollable strip below ── */
+  var lb       = document.getElementById('bdea-lb');
+  var lbImg    = document.getElementById('lb-img');
+  var lbStage  = document.getElementById('lb-stage');
+  var lbStrip  = document.getElementById('lb-strip');
+  var lbThumbs = document.getElementById('lb-thumbs');
+  var lbCount  = document.getElementById('lb-count');
+  var lbClose  = document.getElementById('lb-close');
+  var album = null, at = 0, lastFocus = null;
 
-  function paint() {
-    var item = currentSet[lbIdx];
-    if (!item) return;
-    bdLbImg.src = item.full || item.src;   /* 1400px copy for the full view */
-    bdLbImg.alt = item.sub;
-    bdLbCap.textContent = item.sub + (item.n ? ' · ' + item.n : '');
-    bdLbCount.textContent = (lbIdx + 1) + ' / ' + currentSet.length;
-  }
-  function openAt(idx) {
-    lbIdx = idx;
-    paint();
-    bdLb.classList.add('open');
-    lbLast = document.activeElement;
-    document.getElementById('bdea-lb-close').focus();
-    document.body.style.overflow = 'hidden';
-  }
-  function closeLb() {
-    bdLb.classList.remove('open');
-    bdLbImg.removeAttribute('src');
-    document.body.style.overflow = '';
-    if (lbLast) { lbLast.focus(); lbLast = null; }
-  }
-  function go(dir) {
-    if (!currentSet.length) return;
-    lbIdx = (lbIdx + dir + currentSet.length) % currentSet.length;
-    paint();
-  }
-  function bindTiles() {
-    gridEl.querySelectorAll('.gal-tile:not([data-bound])').forEach(function (tile) {
-      tile.setAttribute('data-bound', '1');
-      tile.addEventListener('click', function () { openAt(parseInt(tile.dataset.idx, 10)); });
+  function openAlbum(a) {
+    if (!a) return;
+    album = a;
+    document.getElementById('lb-brand').textContent = brandOf(a);
+    document.getElementById('lb-title').textContent = a.title;
+    document.getElementById('lb-meta').textContent = metaOf(a).concat(a.photos.length + ' photos').join(' · ');
+    var html = '';
+    a.photos.forEach(function (n, i) {
+      html += '<button type="button" class="lb-thumb" data-i="' + i + '" aria-label="Photo ' + (i + 1) + ' sur ' + a.photos.length + '">' +
+        '<img src="' + esc(photo(a, n)) + '" alt="" loading="lazy" decoding="async" width="600" height="400"></button>';
     });
+    lbThumbs.innerHTML = html;
+    lastFocus = document.activeElement;
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lbStrip.scrollLeft = 0;
+    show(0, true);
+    lbClose.focus();
   }
-  document.getElementById('bdea-lb-close').addEventListener('click', closeLb);
-  document.getElementById('bdea-lb-prev').addEventListener('click', function () { go(-1); });
-  document.getElementById('bdea-lb-next').addEventListener('click', function () { go(1); });
-  bdLb.addEventListener('click', function (e) { if (e.target === bdLb) closeLb(); });
+
+  function closeAlbum() {
+    if (!album) return;
+    album = null;
+    lb.classList.remove('open');
+    lbImg.removeAttribute('src');
+    lbThumbs.innerHTML = '';
+    document.body.style.overflow = '';
+    if (lastFocus) { lastFocus.focus(); lastFocus = null; }
+  }
+
+  /* Centre the active thumbnail in the strip. */
+  function centreThumb(t, instant) {
+    if (!t) return;
+    var left = t.offsetLeft - (lbStrip.clientWidth - t.offsetWidth) / 2;
+    lbStrip.scrollTo({ left: Math.max(0, left), behavior: instant || reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function show(i, instant) {
+    var n = album.photos.length;
+    at = (i + n) % n;
+    var num = album.photos[at];
+    var want = album.id + '/' + num;
+    /* The 600px copy is usually cached by the grid or the strip, so it shows at once;
+       the 1400px file replaces it as soon as it has loaded. */
+    lbImg.dataset.want = want;
+    lbImg.src = photo(album, num, 600);
+    lbImg.alt = album.title + ' — photo ' + (at + 1) + ' sur ' + n;
+    var hi = new Image();
+    hi.onload = function () { if (lbImg.dataset.want === want) lbImg.src = hi.src; };
+    hi.src = photo(album, num, 1400);
+    lbCount.textContent = (at + 1) + ' / ' + n;
+
+    var thumbs = lbThumbs.children;
+    for (var k = 0; k < thumbs.length; k++) thumbs[k].setAttribute('aria-current', k === at ? 'true' : 'false');
+    centreThumb(thumbs[at], instant);
+
+    /* Warm the neighbours so the arrows feel instant. */
+    if (n > 1) {
+      new Image().src = photo(album, album.photos[(at + 1) % n], 1400);
+      new Image().src = photo(album, album.photos[(at - 1 + n) % n], 1400);
+    }
+  }
+
+  lbClose.addEventListener('click', closeAlbum);
+  document.getElementById('lb-prev').addEventListener('click', function () { show(at - 1); });
+  document.getElementById('lb-next').addEventListener('click', function () { show(at + 1); });
+  lbThumbs.addEventListener('click', function (e) {
+    var t = e.target.closest('.lb-thumb');
+    if (t) show(parseInt(t.dataset.i, 10));
+  });
+  lbStage.addEventListener('click', function (e) { if (e.target === lbStage) closeAlbum(); });
+
+  /* A mouse wheel scrolls the strip sideways; trackpads and touch already do. */
+  lbStrip.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || lbStrip.scrollWidth <= lbStrip.clientWidth) return;
+    lbStrip.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
+
+  /* Swipe the big photo left / right. */
+  var sx = 0, sy = 0, swiping = false;
+  lbStage.addEventListener('touchstart', function (e) {
+    swiping = e.touches.length === 1;
+    if (swiping) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, { passive: true });
+  lbStage.addEventListener('touchend', function (e) {
+    if (!swiping || !album) return;
+    swiping = false;
+    var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) show(at + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
   document.addEventListener('keydown', function (e) {
-    if (!bdLb.classList.contains('open')) return;
-    if (e.key === 'Escape') closeLb();
-    if (e.key === 'ArrowLeft') go(-1);
-    if (e.key === 'ArrowRight') go(1);
+    if (!album) return;
+    if (e.key === 'Escape') closeAlbum();
+    else if (e.key === 'ArrowLeft') show(at - 1);
+    else if (e.key === 'ArrowRight') show(at + 1);
+    else if (e.key === 'Home') { show(0); e.preventDefault(); }
+    else if (e.key === 'End') { show(album.photos.length - 1); e.preventDefault(); }
+    else if (e.key === 'Tab') {
+      /* keep focus inside the viewer */
+      var f = lb.querySelectorAll('button');
+      var first = f[0], last = f[f.length - 1];
+      if (!lb.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+      else if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+      else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+    }
   });
 
   var totalEl = document.getElementById('gal-total');
-  if (totalEl) totalEl.textContent = DATA.length;
+  if (totalEl) totalEl.textContent = ALBUMS.filter(function (a) { return a.brand; }).length;
 
   readURL();
-  apply(false);
-  writeURL();
+  apply();
 });
 </script>
 

@@ -1,28 +1,43 @@
-/* Scan the real client photo folders and emit js/gallery-data.js, consumed by
-   gallery.html. Every image carries facets (vehicle, colour, seats, usage) so the
-   gallery can be filtered and deep-linked from the service pages.
+/* Scan the served photo folders and emit js/gallery-data.js, consumed by gallery.html.
+
+   Every leaf folder becomes one album, shown in the gallery as a stack of photos.
+   Albums carry the facets the filters use (brand, seats, categories), and the
+   CURATION table decides which interior shot sits on top of each stack.
+
+   Reads assets/opt (the WebP derivatives the site actually serves, built by
+   scripts/optimize-media.js), so it also works on a clone without the masters.
 
    Run: node scripts/generate-gallery-data.js */
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const IMAGES_DIR = path.join(ROOT, 'assets', 'images');
+const OPT_DIR = path.join(ROOT, 'assets', 'opt');
 const OUT_FILE = path.join(ROOT, 'js', 'gallery-data.js');
 
-/* Folders that hold site furniture rather than realisations. */
-const SKIP = new Set(['MAIN LOGO BDEA', 'showcase', 'expertises']);
+/* Folders that are not realisations. "Intro and main Page pictures" are exterior
+   shots for the home page (no interiors, and #13 is a blank white frame). */
+const SKIP = new Set(['MAIN LOGO BDEA', 'Intro and main Page pictures']);
 
-/* ── Vehicles (facet 1) ─────────────────────────────────────────────── */
-const VEHICLES = {
-  sprinter: 'Mercedes Sprinter',
-  crafter: 'Volkswagen Crafter',
-  master: 'Renault Master',
-  iveco: 'Minibus Iveco',
+/* ── Brands: filter row 1 ───────────────────────────────────────────── */
+const BRANDS = {
+  mercedes: 'Mercedes-Benz',
+  volkswagen: 'Volkswagen',
+  renault: 'Renault',
+  iveco: 'Iveco',
   jac: 'JAC',
 };
 
-/* ── Colours (facet 2) — swatch drives the dot shown on the filter ──── */
+/* ── Categories: filter row 3. `short` is used in album captions. ────── */
+const CATEGORIES = {
+  tourisme: { label: 'Transport touristique', short: 'Tourisme' },
+  scolaire: { label: 'Transport scolaire', short: 'Scolaire' },
+  personnel: { label: 'Transport de personnel', short: 'Personnel' },
+  vip: { label: 'VIP & semi-VIP', short: 'VIP' },
+  atelier: { label: 'Atelier & fabrication', short: 'Atelier' },
+};
+
+/* ── Interior colours, shown as a swatch on each album ──────────────── */
 const COLORS = {
   noir: { label: 'Noir', swatch: '#1C1C22' },
   'noir-premium': { label: 'Noir Premium', swatch: '#33333D' },
@@ -33,143 +48,198 @@ const COLORS = {
   'marron-noir': { label: 'Marron & Noir', swatch: 'linear-gradient(135deg,#6B4A2F 0 50%,#1C1C22 50% 100%)' },
 };
 
-/* ── Usages (facet 4) — what the vehicle was built for ──────────────── */
-const USAGES = {
-  tourisme: 'Transport touristique',
-  scolaire: 'Transport scolaire',
-  personnel: 'Transport de personnel',
-  vip: 'VIP & semi-VIP',
-  atelier: 'Atelier & fabrication',
-};
-
-/* Per-folder facets. `sub` is the caption shown on the tile.
-   NOTE: the five Sprinter colours come only from "Mercedes Sprinter - Project";
-   the two "Special" trees are one-off custom builds, so they carry no colour. */
+/* Per-folder facets; `title` is the album name. Declaration order is display order
+   within a brand. Seat counts: add `seats: N`, or end the folder name with "- N P"
+   like the Crafter folders and it is picked up automatically. */
 const FOLDERS = {
-  // ── Mercedes Sprinter — standard range (the 5 colours) ──
-  'MB - Luxe Bordo': { v: 'sprinter', color: 'bordo', usage: ['vip'], sub: 'Sprinter Luxe — Bordo' },
-  'MB - Luxe Marron': { v: 'sprinter', color: 'marron', usage: ['vip'], sub: 'Sprinter Luxe — Marron' },
-  'MB - Luxe Noir': { v: 'sprinter', color: 'noir', usage: ['vip'], sub: 'Sprinter Luxe — Noir' },
-  'MB - Premuim Gris Cuire': { v: 'sprinter', color: 'gris', usage: ['tourisme'], sub: 'Sprinter Premium — Gris Cuir' },
-  'MB - Sprinter Premuim': { v: 'sprinter', color: 'noir-premium', usage: ['tourisme'], sub: 'Sprinter Premium — Noir' },
+  // ── Mercedes Sprinter — standard range (one album per interior colour) ──
+  'MB - Luxe Bordo': { brand: 'mercedes', color: 'bordo', usage: ['vip'], title: 'Sprinter Luxe — Bordo' },
+  'MB - Luxe Marron': { brand: 'mercedes', color: 'marron', usage: ['vip'], title: 'Sprinter Luxe — Marron' },
+  'MB - Luxe Noir': { brand: 'mercedes', color: 'noir', usage: ['vip'], title: 'Sprinter Luxe — Noir' },
+  'MB - Premuim Gris Cuire': { brand: 'mercedes', color: 'gris', usage: ['tourisme'], title: 'Sprinter Premium — Gris Cuir' },
+  'MB - Sprinter Premuim': { brand: 'mercedes', color: 'noir-premium', usage: ['tourisme'], title: 'Sprinter Premium — Noir' },
 
-  // ── Mercedes Sprinter — projets spéciaux (no colour facet) ──
-  'MB - Tourer Model 1': { v: 'sprinter', special: true, usage: ['tourisme'], sub: 'Sprinter Tourer — Modèle 1' },
-  'MB - Tourer Model 2': { v: 'sprinter', special: true, usage: ['tourisme'], sub: 'Sprinter Tourer — Modèle 2' },
-  'MB - Tourer Model 3': { v: 'sprinter', special: true, usage: ['tourisme'], sub: 'Sprinter Tourer — Modèle 3' },
-  'MB - Airport Budas': { v: 'sprinter', special: true, usage: ['personnel', 'tourisme'], sub: 'Sprinter — Navette aéroport' },
-  'MB - Sprinter VIP LIGHT': { v: 'sprinter', special: true, usage: ['vip'], sub: 'Sprinter VIP Light' },
-  'MB - Sprinter VIP Rafi': { v: 'sprinter', special: true, usage: ['vip'], sub: 'Sprinter VIP Rafi' },
+  // ── Mercedes Sprinter — projets spéciaux (one-off builds, no colour range) ──
+  'MB - Tourer Model 1': { brand: 'mercedes', usage: ['tourisme'], title: 'Sprinter Tourer — Modèle 1' },
+  'MB - Tourer Model 2': { brand: 'mercedes', usage: ['tourisme'], title: 'Sprinter Tourer — Modèle 2' },
+  'MB - Tourer Model 3': { brand: 'mercedes', usage: ['tourisme'], title: 'Sprinter Tourer — Modèle 3' },
+  'MB - Airport Budas': { brand: 'mercedes', usage: ['personnel', 'tourisme'], title: 'Sprinter — Navette aéroport' },
+  'MB - Sprinter VIP LIGHT': { brand: 'mercedes', usage: ['vip'], title: 'Sprinter VIP Light' },
+  'MB - Sprinter VIP Rafi': { brand: 'mercedes', usage: ['vip'], title: 'Sprinter VIP Rafi' },
 
-  // ── Volkswagen Crafter — nouveau modèle 2026 (colours) ──
-  'VW Crafter - Black': { v: 'crafter', color: 'noir', year: 2026, usage: ['vip'], sub: 'Crafter 2026 — Noir' },
-  'VW Crafter - Broown': { v: 'crafter', color: 'marron', year: 2026, usage: ['vip'], sub: 'Crafter 2026 — Marron' },
-  'VW Crafter - Red': { v: 'crafter', color: 'rouge', year: 2026, usage: ['vip'], sub: 'Crafter 2026 — Rouge' },
+  // ── Volkswagen Crafter — nouveau modèle 2026 (the numbered models follow) ──
+  'VW Crafter - Black': { brand: 'volkswagen', color: 'noir', usage: ['vip'], title: 'Crafter 2026 — Noir' },
+  'VW Crafter - Broown': { brand: 'volkswagen', color: 'marron', usage: ['vip'], title: 'Crafter 2026 — Marron' },
+  'VW Crafter - Red': { brand: 'volkswagen', color: 'rouge', usage: ['vip'], title: 'Crafter 2026 — Rouge' },
 
   // ── Renault Master ──
-  'Renault Master - Model 1': { v: 'master', color: 'noir', usage: ['scolaire', 'personnel'], sub: 'Renault Master — Noir' },
-  'Renault Master - Model 2': { v: 'master', color: 'marron', usage: ['scolaire', 'personnel'], sub: 'Renault Master — Marron' },
+  'Renault Master - Model 1': { brand: 'renault', color: 'noir', usage: ['scolaire', 'personnel'], title: 'Renault Master — Noir' },
+  'Renault Master - Model 2': { brand: 'renault', color: 'marron', usage: ['scolaire', 'personnel'], title: 'Renault Master — Marron' },
 
   // ── Single-folder vehicles ──
-  'Minibus Iveco': { v: 'iveco', color: 'marron-noir', usage: ['tourisme'], sub: 'Minibus Iveco' },
-  'Jac - Marron': { v: 'jac', color: 'marron', usage: ['personnel'], sub: 'JAC — Marron' },
+  'Minibus Iveco': { brand: 'iveco', color: 'marron-noir', usage: ['tourisme'], title: 'Minibus Iveco' },
+  'Jac - Marron': { brand: 'jac', color: 'marron', usage: ['personnel'], title: 'JAC — Marron' },
 
   // ── Atelier ──
-  Cleaning: { usage: ['atelier'], sub: 'Nettoyage' },
-  Electricity: { usage: ['atelier'], sub: 'Électricité' },
-  Finition: { usage: ['atelier'], sub: 'Finition' },
-  Menuiserie: { usage: ['atelier'], sub: 'Menuiserie' },
-  Peintre: { usage: ['atelier'], sub: 'Peinture' },
-  'Quality control': { usage: ['atelier'], sub: 'Contrôle qualité' },
-  Soudeur: { usage: ['atelier'], sub: 'Soudure' },
-
-  'Intro and main Page pictures': { sub: 'Sélection BDEA' },
+  Cleaning: { usage: ['atelier'], title: 'Nettoyage' },
+  Electricity: { usage: ['atelier'], title: 'Électricité' },
+  Finition: { usage: ['atelier'], title: 'Finition' },
+  Menuiserie: { usage: ['atelier'], title: 'Menuiserie' },
+  Peintre: { usage: ['atelier'], title: 'Peinture' },
+  'Quality control': { usage: ['atelier'], title: 'Contrôle qualité' },
+  Soudeur: { usage: ['atelier'], title: 'Soudure' },
 };
 
-/* "1_VW Model 10 - 17 P" -> { seats: 17, sub: 'Crafter — Modèle 10 (17 places)' } */
+/* "1_VW Model 10 - 17 P" -> Crafter model 10 (seats come from the "- 17 P" suffix).
+   The leading "1_" is the client's own ordering of these folders. */
 function crafterFolder(name) {
-  const m = name.match(/VW Model (\d+)\s*-\s*(\d+)\s*P/i);
+  const m = name.match(/^(\d+)_VW Model (\d+)\b/i);
   if (!m) return null;
   return {
-    v: 'crafter',
-    seats: parseInt(m[2], 10),
+    brand: 'volkswagen',
     usage: ['tourisme', 'scolaire'],
-    sub: `Crafter — Modèle ${m[1]} (${m[2]} places)`,
+    title: `Crafter — Modèle ${m[2]}`,
+    rank: 1000 + parseInt(m[1], 10),
   };
 }
 
-const isImage = f => /\.(png|jpe?g|webp)$/i.test(f);
-const entries = [];
-
-function walk(dir, inherited) {
-  const items = fs.readdirSync(dir);
-  const files = items.filter(f => isImage(f) && fs.statSync(path.join(dir, f)).isFile());
-  const dirs = items.filter(f => fs.statSync(path.join(dir, f)).isDirectory());
-
-  files.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
-  if (files.length && inherited) {
-    files.forEach((f, i) => {
-      const rel = path.relative(ROOT, path.join(dir, f)).split(path.sep).join('/');
-      /* Serve the WebP derivatives built by scripts/optimize-media.js: a 600px tile
-         for the grid and a 1400px copy for the lightbox, instead of a ~1.5MB master. */
-      const stem = 'assets/opt/' + rel.slice('assets/images/'.length).replace(/\.(png|jpe?g|webp)$/i, '');
-      const item = { src: stem + '-600.webp', full: stem + '-1400.webp', sub: inherited.sub, n: i + 1 };
-      if (inherited.v) { item.v = inherited.v; item.vLabel = VEHICLES[inherited.v]; }
-      if (inherited.color) { item.color = inherited.color; item.colorLabel = COLORS[inherited.color].label; }
-      if (inherited.seats) item.seats = inherited.seats;
-      if (inherited.year) item.year = inherited.year;
-      if (inherited.special) item.special = 1;
-      if (inherited.usage) item.usage = inherited.usage;
-      entries.push(item);
-    });
-  }
-
-  dirs.forEach(d => walk(path.join(dir, d), FOLDERS[d] || crafterFolder(d) || null));
-}
-
-for (const top of fs.readdirSync(IMAGES_DIR)) {
-  if (SKIP.has(top)) continue;
-  const topPath = path.join(IMAGES_DIR, top);
-  if (!fs.statSync(topPath).isDirectory()) continue;
-  walk(topPath, FOLDERS[top] || null);
-}
-
-/* Stable, useful order: vehicles first (grouped), then atelier, then the rest. */
-const V_ORDER = ['sprinter', 'crafter', 'master', 'iveco', 'jac'];
-entries.sort((a, b) => {
-  const ai = a.v ? V_ORDER.indexOf(a.v) : (a.usage ? 90 : 99);
-  const bi = b.v ? V_ORDER.indexOf(b.v) : (b.usage ? 90 : 99);
-  if (ai !== bi) return ai - bi;
-  if (a.sub !== b.sub) return a.sub.localeCompare(b.sub, 'fr');
-  return a.n - b.n;
-});
-
-const payload = {
-  vehicles: VEHICLES,
-  colors: COLORS,
-  usages: USAGES,
-  items: entries,
+/* Which photo fronts each stack (photo numbers = file names). The business is
+   interior work, so every cover is a cabin shot, picked by eye:
+     top      the cover, then the two photos that peek out behind it
+     outside  exterior views (showroom, door seen from outside, roof): moved last
+   Photos not listed keep their file order. Folders not listed fall back to file
+   order, so new folders work, just with photo 1 on top. */
+const CURATION = {
+  'MB - Luxe Bordo': { top: [2, 6, 3], outside: [1] },
+  'MB - Luxe Marron': { top: [2, 3, 6], outside: [1] },
+  'MB - Luxe Noir': { top: [5, 3, 7], outside: [1] },
+  'MB - Premuim Gris Cuire': { top: [3, 1, 6] },
+  'MB - Sprinter Premuim': { top: [1, 4, 10] },
+  'MB - Tourer Model 1': { top: [1, 2, 3] },
+  'MB - Tourer Model 2': { top: [2, 1, 4] },
+  'MB - Tourer Model 3': { top: [2, 1, 3] },
+  'MB - Airport Budas': { top: [4, 3, 6], outside: [1, 2] },
+  'MB - Sprinter VIP LIGHT': { top: [5, 1, 2] },
+  'MB - Sprinter VIP Rafi': { top: [4, 8, 3] },
+  'VW Crafter - Black': { top: [3, 6, 2], outside: [1] },
+  'VW Crafter - Broown': { top: [6, 4, 2], outside: [1] },
+  'VW Crafter - Red': { top: [3, 4, 2], outside: [1] },
+  '1_VW Model 10 - 17 P': { top: [1, 3, 4] },
+  '2_VW Model 4 - 18 P': { top: [1, 2, 4] },
+  '3_VW Model 8 - 18 p': { top: [1, 2, 5] },
+  '4_VW Model 14 - 20 P': { top: [1, 2, 4] },
+  '5_VW Model 13 - 20 P': { top: [1, 2, 4] },
+  '6_VW Model 12 - 17 P': { top: [1, 2, 4] },
+  '7_VW Model 11 - 17 P': { top: [1, 2, 4] },
+  '8_VW Model 16 - 20 P': { top: [2, 4, 1] },
+  '9_VW Model 7 - 18 P': { top: [2, 1, 4] },
+  '10_VW Model 5 - 18 P': { top: [2, 1, 4] },
+  '11_VW Model 1 - 17 P': { top: [2, 1, 6] },
+  '12_VW Model 15 - 20 P': { top: [2, 4, 3] },
+  '13_VW Model 3 - 17 P': { top: [2, 4, 6] },
+  'Renault Master - Model 1': { top: [1, 2, 4] },
+  'Renault Master - Model 2': { top: [1, 6, 3] },
+  'Minibus Iveco': { top: [4, 8, 7], outside: [1] },
+  'Jac - Marron': { top: [1, 4, 2], outside: [7] },
+  Cleaning: { top: [3, 5, 4], outside: [1, 2, 6, 7] },
+  Electricity: { top: [5, 3, 2] },
+  Finition: { top: [21, 18, 4] },
+  Menuiserie: { top: [3, 1, 2] },
+  Peintre: { top: [1, 2, 3] },
+  'Quality control': { top: [5, 6, 4], outside: [1] },
+  Soudeur: { top: [1, 4, 3] },
 };
 
+const SEATS_SUFFIX = /\s*-\s*(\d+)\s*p\s*$/i;
+const FOLDER_RANK = Object.keys(FOLDERS);
+
+/* Facets for a folder, or null when it is not a gallery album. */
+function facetsFor(name) {
+  const base = name.replace(SEATS_SUFFIX, '');
+  const known = FOLDERS[name] || FOLDERS[base];
+  const f = known ? Object.assign({ rank: FOLDER_RANK.indexOf(FOLDERS[name] ? name : base) }, known)
+                  : crafterFolder(name);
+  if (!f) return null;
+  const seats = name.match(SEATS_SUFFIX);
+  if (seats && !f.seats) f.seats = parseInt(seats[1], 10);
+  return f;
+}
+
+/* Cover + peeking photos first, then the other interiors, exteriors last. */
+function orderPhotos(name, nums) {
+  const cur = CURATION[name] || {};
+  const top = (cur.top || []).filter(n => nums.includes(n));
+  const outside = new Set(cur.outside || []);
+  const rest = nums.filter(n => !top.includes(n));
+  return top.concat(rest.filter(n => !outside.has(n)), rest.filter(n => outside.has(n)));
+}
+
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const albums = [];
+const problems = [];
+
+function walk(dir) {
+  const items = fs.readdirSync(dir).sort();
+  const name = path.basename(dir);
+  const nums = items.map(f => (f.match(/^(\d+)-600\.webp$/) || [])[1]).filter(Boolean)
+    .map(Number).sort((a, b) => a - b);
+
+  if (nums.length) {
+    const f = facetsFor(name);
+    if (!f) {
+      problems.push(`unmapped folder (not in the gallery): ${path.relative(OPT_DIR, dir)}`);
+    } else {
+      nums.forEach(n => {
+        if (!fs.existsSync(path.join(dir, n + '-1400.webp'))) problems.push(`missing ${name}/${n}-1400.webp`);
+      });
+      const album = {
+        id: slug(name),
+        title: f.title,
+        dir: path.relative(ROOT, dir).split(path.sep).join('/'),
+        photos: orderPhotos(name, nums),
+      };
+      if (f.brand) album.brand = f.brand;
+      if (f.color) album.color = f.color;
+      if (f.seats) album.seats = f.seats;
+      album.cats = f.usage || [];
+      album.rank = f.rank;
+      albums.push(album);
+    }
+  }
+  items.filter(f => fs.statSync(path.join(dir, f)).isDirectory())
+    .forEach(d => walk(path.join(dir, d)));
+}
+
+for (const top of fs.readdirSync(OPT_DIR).sort()) {
+  if (SKIP.has(top)) continue;
+  if (fs.statSync(path.join(OPT_DIR, top)).isDirectory()) walk(path.join(OPT_DIR, top));
+}
+
+/* Brands in BRANDS order, brandless (atelier) last; within a brand, FOLDERS order. */
+const B_ORDER = Object.keys(BRANDS);
+const brandRank = a => (a.brand ? B_ORDER.indexOf(a.brand) : 99);
+albums.sort((a, b) => brandRank(a) - brandRank(b) || a.rank - b.rank);
+albums.forEach(a => { delete a.rank; });
+
+const ids = new Set();
+albums.forEach(a => { if (ids.has(a.id)) problems.push(`duplicate album id ${a.id}`); ids.add(a.id); });
+
+const payload = { brands: BRANDS, categories: CATEGORIES, colors: COLORS, albums };
 const js = '/* Auto-generated by scripts/generate-gallery-data.js — do not hand-edit. */\n' +
   'const GALLERY = ' + JSON.stringify(payload, null, 1) + ';\n';
 fs.writeFileSync(OUT_FILE, js, 'utf8');
 
-/* ── Report, so the usage tagging can be reviewed ── */
-const byVehicle = {};
-entries.forEach(e => { const k = e.v || (e.usage ? e.usage[0] : 'autre'); byVehicle[k] = (byVehicle[k] || 0) + 1; });
-console.log(`${entries.length} images ->`, OUT_FILE);
-console.log('\nper vehicle/group:', byVehicle);
-
-const seen = new Map();
-entries.forEach(e => {
-  if (seen.has(e.sub)) return;
-  seen.set(e.sub, e);
-});
-console.log('\nfolder -> facets');
-for (const [sub, e] of seen) {
-  console.log('  %s | v=%s color=%s seats=%s usage=%s%s',
-    sub.padEnd(34), (e.v || '-').padEnd(9), (e.color || '-').padEnd(13),
-    String(e.seats || '-').padEnd(4), (e.usage || []).join(',') || '-',
-    e.special ? '  [projet spécial]' : '');
+/* ── Report, so the tagging and covers can be reviewed ── */
+const photos = albums.reduce((n, a) => n + a.photos.length, 0);
+console.log(`${albums.length} albums, ${photos} photos -> ${path.relative(ROOT, OUT_FILE)}\n`);
+for (const a of albums) {
+  console.log('  %s %s %s %s cover=%s',
+    (a.brand || 'atelier').padEnd(10), a.title.padEnd(30), String(a.seats || '-').padEnd(3),
+    a.cats.join(',').padEnd(18), a.photos[0]);
+}
+if (problems.length) {
+  console.log('\nproblems:\n  ' + problems.join('\n  '));
+  process.exitCode = 1;
 }
