@@ -107,20 +107,6 @@
     }
     .chapter-card:hover img { transform: scale(1.06); filter: brightness(0.45) saturate(1); }
 
-    /* ── Process roadmap connecting line ── */
-    .roadmap-line {
-      position: absolute; top: 27px; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, #212677, #7660A8);
-      display: none;
-    }
-    @media (min-width: 1024px) { .roadmap-line { display: block; } }
-    .roadmap-node {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: #fff; border: 2px solid #212677;
-      display: flex; align-items: center; justify-content: center;
-      position: relative; z-index: 1;
-    }
-
     /* Reduced motion */
     @media (prefers-reduced-motion: reduce) {
       .about-orb { animation: none !important; }
@@ -209,7 +195,7 @@
 <section id="hero" class="pt-32 md:pt-40 pb-24 md:pb-32 relative overflow-hidden bg-brand-ink min-h-[65vh] flex items-end">
   <!-- Background video — same file as home page -->
   <video class="absolute inset-0 w-full h-full object-cover" muted loop playsinline preload="none"
-    poster="assets/opt/Volkswagen Crafter/1_VW Model 10 - 17 P/2-1400.webp">
+    poster="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-10-17-p-ok/2-1400.webp">
     <source src="assets/videos/hero-web.webm" type="video/webm">
       <source src="assets/videos/hero-web.mp4" type="video/mp4">
   </video>
@@ -265,10 +251,10 @@
 
     <!-- Photo grid -->
     <div data-reveal data-delay="2" class="grid grid-cols-2 gap-3 md:gap-4" aria-label="Photos de nos réalisations">
-      <img class="apropos-shot" src="assets/images/showcase/01.webp" alt="Aménagement intérieur — Sprinter VIP, sellerie cuir" loading="lazy" width="1400" height="875">
-      <img class="apropos-shot mt-6 md:mt-8" src="assets/images/showcase/13.webp" alt="Volkswagen Crafter 17 places — habitacle aménagé" loading="lazy" width="1400" height="875">
-      <img class="apropos-shot" src="assets/images/showcase/09.webp" alt="Sprinter Premium — habitacle complet" loading="lazy" width="1400" height="875">
-      <img class="apropos-shot mt-6 md:mt-8" src="assets/images/showcase/15.webp" alt="Volkswagen Crafter 20 places — plafond et éclairage signature" loading="lazy" width="1400" height="875">
+      <img class="apropos-shot" src="assets/opt/realisations/special-vip/mb-sprinter-vip-rafi/1-1400.webp" alt="Aménagement intérieur — Sprinter VIP, sellerie cuir" loading="lazy" width="1400" height="875">
+      <img class="apropos-shot mt-6 md:mt-8" src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-10-17-p-ok/1-1400.webp" alt="Volkswagen Crafter 17 places — habitacle aménagé" loading="lazy" width="1400" height="875">
+      <img class="apropos-shot" src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-sprinter-premuim-17-p/1-1400.webp" alt="Sprinter Premium — habitacle complet" loading="lazy" width="1400" height="875">
+      <img class="apropos-shot mt-6 md:mt-8" src="assets/opt/realisations/transport-touristique-tt/volkswagen/vollswagen-old-models/vw-model-13-20-p-ok/1-1400.webp" alt="Volkswagen Crafter 20 places — plafond et éclairage signature" loading="lazy" width="1400" height="875">
     </div>
   </div>
 </section>
@@ -299,7 +285,7 @@
 
       <!-- Chapitre 02 -->
       <div class="chapter-card snap-start shrink-0 w-[78vw] sm:w-[360px] h-[440px] relative rounded-2xl overflow-hidden">
-        <img src="assets/opt/Minibus Iveco/6-600.webp" alt="" loading="lazy" width="900" height="1200" class="absolute inset-0 w-full h-full object-cover" aria-hidden="true">
+        <img src="assets/opt/realisations/transport-touristique-tt/iveco/1-minibus-iveco-32-p-g-ch-transport-touristique/6-600.webp" alt="" loading="lazy" width="900" height="1200" class="absolute inset-0 w-full h-full object-cover" aria-hidden="true">
         <div class="absolute inset-0 bg-gradient-to-t from-brand-ink/95 via-brand-ink/30 to-transparent"></div>
         <span class="absolute top-5 right-6 font-display font-bold text-white/10 text-7xl leading-none select-none" aria-hidden="true">02</span>
         <div class="absolute bottom-0 left-0 right-0 p-6">
@@ -311,7 +297,7 @@
 
       <!-- Chapitre 03 -->
       <div class="chapter-card snap-start shrink-0 w-[78vw] sm:w-[360px] h-[440px] relative rounded-2xl overflow-hidden">
-        <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Airport Budas/8-600.webp" alt="" loading="lazy" width="900" height="1200" class="absolute inset-0 w-full h-full object-cover" aria-hidden="true">
+        <img src="assets/opt/realisations/transport-personnel-tp/mercedes-benz/mb-airport-budas-transport-personnel/8-600.webp" alt="" loading="lazy" width="900" height="1200" class="absolute inset-0 w-full h-full object-cover" aria-hidden="true">
         <div class="absolute inset-0 bg-gradient-to-t from-brand-ink/95 via-brand-ink/30 to-transparent"></div>
         <span class="absolute top-5 right-6 font-display font-bold text-white/10 text-7xl leading-none select-none" aria-hidden="true">03</span>
         <div class="absolute bottom-0 left-0 right-0 p-6">
@@ -323,7 +309,7 @@
 
       <!-- Chapitre 04 -->
       <div class="chapter-card snap-start shrink-0 w-[78vw] sm:w-[360px] h-[440px] relative rounded-2xl overflow-hidden">
-        <img src="assets/opt/VW Crafter New Model 2026/VW Crafter - Black/4-600.webp" alt="" loading="lazy" width="900" height="1200" class="absolute inset-0 w-full h-full object-cover" aria-hidden="true">
+        <img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-crafter-new-models-2026/vw-crafter-noir-premuim-17-p-ch/3-600.webp" alt="" loading="lazy" width="900" height="1200" class="absolute inset-0 w-full h-full object-cover" aria-hidden="true">
         <div class="absolute inset-0 bg-gradient-to-t from-brand-ink/95 via-brand-ink/30 to-transparent"></div>
         <span class="absolute top-5 right-6 font-display font-bold text-white/10 text-7xl leading-none select-none" aria-hidden="true">04</span>
         <div class="absolute bottom-0 left-0 right-0 p-6">
@@ -357,7 +343,7 @@
   </div>
 </section>
 
-<!-- ===== 3 · Nos valeurs — bento mosaic (photo + color tiles) ===== -->
+<!-- ===== 3 · Nos valeurs — bento mosaic of photo tiles ===== -->
 <section class="py-24 md:py-32 bg-white border-y border-brand-line overflow-hidden">
   <div class="max-w-6xl mx-auto px-5">
     <p data-reveal class="text-xs font-semibold tracking-[0.2em] uppercase text-brand-purple mb-4">Nos valeurs</p>
@@ -382,7 +368,7 @@
 
       <!-- Innovation — photo, wide -->
       <div class="value-tile md:col-span-2 relative rounded-2xl overflow-hidden group">
-        <img src="assets/opt/Volkswagen Crafter/5_VW Model 13 - 20 P/2-600.webp" alt="" loading="lazy" width="1200" height="700" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" aria-hidden="true" style="filter:brightness(0.55) saturate(0.9);">
+        <img src="assets/opt/realisations/transport-touristique-tt/volkswagen/vollswagen-old-models/vw-model-13-20-p-ok/2-600.webp" alt="" loading="lazy" width="1200" height="700" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" aria-hidden="true" style="filter:brightness(0.55) saturate(0.9);">
         <div class="absolute inset-0 bg-gradient-to-t from-brand-ink/90 via-brand-ink/10 to-transparent"></div>
         <div class="absolute inset-0 p-6 flex flex-col justify-between">
           <span class="font-mono text-xs text-white/50 tracking-widest">03</span>
@@ -393,38 +379,50 @@
         </div>
       </div>
 
-      <!-- Satisfaction client — color tile -->
-      <div class="value-tile relative rounded-2xl overflow-hidden p-6 flex flex-col justify-between" style="background:linear-gradient(135deg,#7660A8,#212677);">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-xs text-white/40 tracking-widest">02</span>
-          <svg class="w-6 h-6 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>
-        </div>
-        <div>
-          <h3 class="font-display font-bold text-white text-xl leading-tight">Satisfaction client</h3>
-          <p class="mt-2 text-white/60 text-sm leading-relaxed">Des relations durables, construites sur l'écoute et la confiance.</p>
-        </div>
-      </div>
-
-      <!-- Intégrité — color tile -->
-      <div class="value-tile relative rounded-2xl overflow-hidden p-6 flex flex-col justify-between" style="background:linear-gradient(135deg,#212677,#050062);">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-xs text-white/40 tracking-widest">04</span>
-          <svg class="w-6 h-6 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-        </div>
-        <div>
-          <h3 class="font-display font-bold text-white text-xl leading-tight">Intégrité</h3>
-          <p class="mt-2 text-white/60 text-sm leading-relaxed">Transparence et honnêteté dans chaque relation professionnelle.</p>
+      <!-- Satisfaction client — photo under its colour (technician detailing a finished cabin) -->
+      <div class="value-tile relative rounded-2xl overflow-hidden group">
+        <img src="assets/opt/Employees pictures/Cleaning/3-600.webp" alt="" loading="lazy" width="600" height="400" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" aria-hidden="true" style="filter:brightness(0.55) saturate(0.9);">
+        <div class="absolute inset-0" style="background:linear-gradient(160deg,rgba(118,96,168,.35),rgba(33,38,119,.82));"></div>
+        <div class="absolute inset-0 p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs text-white/40 tracking-widest">02</span>
+            <svg class="w-6 h-6 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-xl leading-tight">Satisfaction client</h3>
+            <p class="mt-2 text-white/60 text-sm leading-relaxed">Des relations durables, construites sur l'écoute et la confiance.</p>
+          </div>
         </div>
       </div>
 
-      <!-- Amélioration continue — color tile, wide -->
-      <div class="value-tile md:col-span-2 relative rounded-2xl overflow-hidden p-6 flex items-center justify-between gap-6" style="background:linear-gradient(120deg,#9D8EBF,#7660A8);">
-        <div>
-          <span class="font-mono text-xs text-white/50 tracking-widest">05</span>
-          <h3 class="font-display font-bold text-white text-xl leading-tight mt-1">Amélioration continue</h3>
-          <p class="mt-2 text-white/70 text-sm leading-relaxed max-w-sm">Délais tenus, qualité constante, un progrès permanent à chaque projet.</p>
+      <!-- Intégrité — photo under its colour (metal workshop) -->
+      <div class="value-tile relative rounded-2xl overflow-hidden group">
+        <img src="assets/opt/Employees pictures/Soudeur/3-600.webp" alt="" loading="lazy" width="600" height="400" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" aria-hidden="true" style="filter:brightness(0.55) saturate(0.9);">
+        <div class="absolute inset-0" style="background:linear-gradient(160deg,rgba(33,38,119,.35),rgba(5,0,98,.85));"></div>
+        <div class="absolute inset-0 p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs text-white/40 tracking-widest">04</span>
+            <svg class="w-6 h-6 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-white text-xl leading-tight">Intégrité</h3>
+            <p class="mt-2 text-white/60 text-sm leading-relaxed">Transparence et honnêteté dans chaque relation professionnelle.</p>
+          </div>
         </div>
-        <svg class="w-12 h-12 text-white/40 shrink-0 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+      </div>
+
+      <!-- Amélioration continue — photo under its colour, wide (LED ceiling fitting) -->
+      <div class="value-tile md:col-span-2 relative rounded-2xl overflow-hidden group">
+        <img src="assets/opt/Employees pictures/Finition/21-600.webp" alt="" loading="lazy" width="600" height="400" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" aria-hidden="true" style="filter:brightness(0.55) saturate(0.9);">
+        <div class="absolute inset-0" style="background:linear-gradient(100deg,rgba(118,96,168,.8),rgba(157,142,191,.3));"></div>
+        <div class="absolute inset-0 p-6 flex items-center justify-between gap-6">
+          <div>
+            <span class="font-mono text-xs text-white/50 tracking-widest">05</span>
+            <h3 class="font-display font-bold text-white text-xl leading-tight mt-1">Amélioration continue</h3>
+            <p class="mt-2 text-white/70 text-sm leading-relaxed max-w-sm">Délais tenus, qualité constante, un progrès permanent à chaque projet.</p>
+          </div>
+          <svg class="w-12 h-12 text-white/40 shrink-0 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+        </div>
       </div>
 
     </div>
@@ -434,7 +432,7 @@
 <!-- ===== 4 · Mot du fondateur — cinematic full-bleed feature ===== -->
 <section class="relative min-h-[65vh] flex items-center overflow-hidden">
   <div class="absolute inset-0">
-    <img src="assets/opt/Mercedes Sprinter - Project/MB - Sprinter Premuim/9-600.webp" alt="" loading="lazy" width="1600" height="900"
+    <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-sprinter-premuim-17-p/9-600.webp" alt="" loading="lazy" width="1600" height="900"
       class="w-full h-full object-cover" style="filter:grayscale(0.15) brightness(0.55);" aria-hidden="true">
   </div>
   <div class="absolute inset-0 bg-gradient-to-r from-brand-ink/92 via-brand-ink/75 to-brand-ink/40"></div>

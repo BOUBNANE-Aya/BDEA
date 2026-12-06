@@ -428,6 +428,20 @@ html { scroll-behavior: smooth; }
   .shx-rail { gap: 0.6rem; }
 }
 
+/* --- Notre méthode: process roadmap (about + home) --- */
+.roadmap-line {
+  position: absolute; top: 27px; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, #212677, #7660A8);
+  display: none;
+}
+@media (min-width: 1024px) { .roadmap-line { display: block; } }
+.roadmap-node {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #fff; border: 2px solid #212677;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 1;
+}
+
 /* --- WhatsApp float --- */
 .whatsapp-float {
   position: fixed;

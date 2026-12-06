@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Galerie — BDEA Carrosserie | Toutes nos réalisations</title>
-  <meta name="description" content="Explorez l'intégralité de nos réalisations BDEA Carrosserie : Mercedes-Benz, Volkswagen, Renault Master, Iveco, JAC et notre équipe en atelier — Mohammedia, Maroc.">
+  <meta name="description" content="Nos réalisations BDEA Carrosserie par type de transport, marque et nombre de places : Mercedes-Benz, Volkswagen, Renault, Fiat, MAN, Iveco, JAC — Mohammedia, Maroc.">
 
   <link rel="canonical" href="https://www.bdeacarrosserie.com/gallery.html">
   <link rel="alternate" hreflang="fr" href="https://www.bdeacarrosserie.com/gallery.html">
   <link rel="alternate" hreflang="x-default" href="https://www.bdeacarrosserie.com/gallery.html">
 
   <meta property="og:title" content="Galerie — BDEA Carrosserie">
-  <meta property="og:description" content="Toutes nos réalisations en images — Mercedes-Benz, Volkswagen, Renault Master, Iveco, JAC et notre équipe.">
+  <meta property="og:description" content="Toutes nos réalisations en images — transport touristique, de personnel, scolaire, VIP et PMR, sur Mercedes-Benz, Volkswagen, Renault, Fiat, MAN, Iveco et JAC.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_MA">
   <meta property="og:url" content="https://www.bdeacarrosserie.com/gallery.html">
@@ -58,7 +58,8 @@
     .chip:disabled { opacity:.38; cursor:default; }
     .chip .chip-count { opacity:.6; font-size:.7em; margin-left:.15em; }
 
-    /* ══ Faceted filters: brand, then seats, then category ══ */
+    /* ══ Faceted filters, in the order the photo library is filed:
+          type de transport, then brand, then seats and colour ══ */
     .gal-filters { display:flex; flex-direction:column; gap:1.1rem; margin-bottom:1.75rem; }
     .facet[hidden] { display:none; }
     .facet-label {
@@ -67,8 +68,8 @@
     }
     .facet-chips { display:flex; flex-wrap:wrap; gap:.5rem; }
     .facet-chips .chip { display:inline-flex; align-items:center; gap:.45rem; }
-    .facet--brand .chip { padding:.55rem 1.3rem; font-size:.875rem; font-weight:600; }
-    .facet--brand { padding-bottom:1.1rem; border-bottom:1px solid #ECEAF2; }
+    .facet--main .chip { padding:.55rem 1.3rem; font-size:.875rem; font-weight:600; }
+    .facet--main { padding-bottom:1.1rem; border-bottom:1px solid #ECEAF2; }
     .chip-dot {
       width:12px; height:12px; border-radius:50%; flex-shrink:0;
       border:1px solid rgba(5,0,98,.18);
@@ -195,11 +196,15 @@
       object-fit:contain; border-radius:10px; background:#F4F2F9;
       box-shadow:0 18px 60px rgba(5,0,98,.22); user-select:none; -webkit-user-drag:none;
     }
-    /* Every photo is 3:2, so the frame is fixed to the largest 3:2 box the stage can
-       hold: the 600px preview and the 1400px file then occupy exactly the same box. */
+    /* The frame is the largest box of the photo's own shape that the stage can hold
+       (--ar = width / height, set per photo: most are 3:2, a few sets were shot
+       upright), so the 600px preview and the 1400px file occupy exactly the same box. */
     @supports (width:1cqw) {
       .lb-stage { container-type:size; }
-      #lb-img { width:min(100cqw, 150cqh, 1400px); aspect-ratio:3/2; max-width:none; max-height:none; object-fit:cover; }
+      #lb-img {
+        width:min(100cqw, calc(var(--ar,1.5) * 100cqh), 1400px); aspect-ratio:var(--ar,1.5);
+        max-width:none; max-height:none; object-fit:cover;
+      }
     }
     .lb-nav { position:absolute; top:50%; transform:translateY(-50%); }
     .lb-prev { left:1.25rem; }
@@ -211,8 +216,10 @@
     }
     /* auto margins centre a short strip but never push a long one out of reach */
     #lb-thumbs { display:flex; gap:.55rem; margin:0 auto; padding:4px; }
+    /* Thumbnails share a height and keep their photo's shape (--ar, as above). */
     .lb-thumb {
-      flex:0 0 auto; width:104px; aspect-ratio:3/2; padding:0; border:0; border-radius:8px;
+      --th:69px;
+      flex:0 0 auto; height:var(--th); width:calc(var(--th) * var(--ar,1.5)); padding:0; border:0; border-radius:8px;
       overflow:hidden; cursor:pointer; background:#ECEAF2; scroll-snap-align:center;
       opacity:.5; outline:2px solid transparent; outline-offset:2px;
       transition:opacity .2s, outline-color .2s;
@@ -228,7 +235,7 @@
       .lb-prev { left:.4rem; }
       .lb-next { right:.4rem; }
       .lb-strip { padding-left:.75rem; padding-right:.75rem; }
-      .lb-thumb { width:76px; }
+      .lb-thumb { --th:51px; }
     }
 
     @media(prefers-reduced-motion:reduce){
@@ -310,7 +317,7 @@
       Toutes nos réalisations, en images.
     </h1>
     <p data-reveal data-delay="2" class="mt-5 text-white/60 text-lg max-w-2xl leading-relaxed">
-      <span id="gal-total">31</span> aménagements intérieurs, album par album — Mercedes-Benz, Volkswagen, Renault, Iveco, JAC — et nos équipes en atelier, du châssis à la livraison.
+      <span id="gal-total">55</span> aménagements intérieurs, classés comme à l'atelier : par type de transport, par marque, puis par modèle — Mercedes-Benz, Volkswagen, Renault, Fiat, MAN, Iveco et JAC.
     </p>
   </div>
 </section>
@@ -319,23 +326,29 @@
 <section class="py-12 md:py-16">
   <div class="max-w-7xl mx-auto px-5">
 
+    <!-- The rows follow the photo library: type de transport / marque / modèle.
+         Every row is multi-select; the ids match the URL parameters (?u=…&v=…&p=…&c=…). -->
     <div class="gal-filters" id="gal-filters">
-      <!-- Row 1 — brand -->
-      <div class="facet facet--brand" id="facet-v">
+      <div class="facet facet--main" id="facet-u">
+        <p class="facet-label" id="facet-u-label">Type de transport</p>
+        <div class="facet-chips" role="group" aria-labelledby="facet-u-label"></div>
+      </div>
+
+      <div class="facet" id="facet-v">
         <p class="facet-label" id="facet-v-label">Marque</p>
         <div class="facet-chips" role="group" aria-labelledby="facet-v-label"></div>
       </div>
 
-      <!-- Row 2 — seats (multi-select; counts come from the "- N P" folder names) -->
+      <!-- passenger seats, from the "17 p" in the folder names -->
       <div class="facet" id="facet-p">
         <p class="facet-label" id="facet-p-label">Nombre de places</p>
         <div class="facet-chips" role="group" aria-labelledby="facet-p-label"></div>
       </div>
 
-      <!-- Row 3 — what the vehicle was built for -->
-      <div class="facet" id="facet-u">
-        <p class="facet-label" id="facet-u-label">Catégorie</p>
-        <div class="facet-chips" role="group" aria-labelledby="facet-u-label"></div>
+      <!-- interior colour, for the ranges the client names by colour -->
+      <div class="facet" id="facet-c">
+        <p class="facet-label" id="facet-c-label">Coloris</p>
+        <div class="facet-chips" role="group" aria-labelledby="facet-c-label"></div>
       </div>
     </div>
 
@@ -511,116 +524,128 @@ document.addEventListener('DOMContentLoaded', function () {
   if (typeof GALLERY === 'undefined') return;
 
   var ALBUMS = GALLERY.albums;
-  var BRAND  = GALLERY.brands;
   var CAT    = GALLERY.categories;
+  var BRAND  = GALLERY.brands;
   var COLOR  = GALLERY.colors;
-  var B_ORDER = Object.keys(BRAND);
-  var C_ORDER = Object.keys(CAT);
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
 
+  /* The filter rows, in the order the photo library is filed:
+     u = type de transport, v = brand, p = seats, c = interior colour.
+     Each row is multi-select: an album shows if it matches any value picked in a
+     row, for every row with a pick. The letters are also the URL parameters. */
+  var FACETS = ['u', 'v', 'p', 'c'];
+  var FIELD  = { u: 'cat', v: 'brand', p: 'seats', c: 'color' };
+  var ALL    = { u: 'Tous', v: 'Toutes', p: 'Toutes', c: 'Tous' };
+
+  /* The values a row offers: those the albums use, in the data's order (seats ascending). */
+  var VALUES = { u: Object.keys(CAT), v: Object.keys(BRAND), p: [], c: Object.keys(COLOR) };
+  ALBUMS.forEach(function (a) { if (a.seats && VALUES.p.indexOf(a.seats) === -1) VALUES.p.push(a.seats); });
+  VALUES.p.sort(function (x, y) { return x - y; });
+  ['u', 'v', 'c'].forEach(function (f) {
+    VALUES[f] = VALUES[f].filter(function (k) {
+      return ALBUMS.some(function (a) { return a[FIELD[f]] === k; });
+    });
+  });
+  function byOrder(f) { return function (x, y) { return VALUES[f].indexOf(x) - VALUES[f].indexOf(y); }; }
+
   /* Links written before the brand filter name a vehicle model (?v=sprinter). */
-  var V_ALIAS = { sprinter: 'mercedes', crafter: 'volkswagen', master: 'renault' };
+  var ALIAS = { v: { sprinter: 'mercedes', crafter: 'volkswagen', master: 'renault', ducato: 'fiat', tge: 'man' } };
 
-  /* Seat counts present in the data, ascending. */
-  var SEATS = [];
-  ALBUMS.forEach(function (a) { if (a.seats && SEATS.indexOf(a.seats) === -1) SEATS.push(a.seats); });
-  SEATS.sort(function (a, b) { return a - b; });
-
-  /* Albums per category across the whole gallery: a category with none is not offered. */
-  var CAT_TOTAL = {};
-  ALBUMS.forEach(function (a) { a.cats.forEach(function (k) { CAT_TOTAL[k] = (CAT_TOTAL[k] || 0) + 1; }); });
-
-  /* Active selection: v = brand, p = seats (multi-select), u = category. */
-  var sel = { v: null, p: [], u: null };
+  var sel = { u: [], v: [], p: [], c: [] };
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function photo(album, n, size) { return album.dir + '/' + n + '-' + (size || 600) + '.webp'; }
-  function brandOf(album) { return album.brand ? BRAND[album.brand] : 'Atelier BDEA'; }
-  function metaOf(album) {
+  function label(f, k) {
+    if (f === 'u') return CAT[k].label;
+    if (f === 'v') return BRAND[k];
+    if (f === 'p') return k + ' places';
+    return COLOR[k].label;
+  }
+  /* "a", "a ou b", "a, b ou c" */
+  function orList(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' ou ' + xs[xs.length - 1]; }
+
+  /* An album's photos are [folder index, photo number] pairs; every photo in a folder
+     has the folder's shape (width / height). */
+  function photo(a, ph, size) { return GALLERY.root + a.dirs[ph[0]] + '/' + ph[1] + '-' + (size || 600) + '.webp'; }
+  function ratioOf(a, ph) { return a.ratio[ph[0]] || 1.5; }
+  function dims(a, ph, w) { return 'width="' + w + '" height="' + Math.round(w / ratioOf(a, ph)) + '"'; }
+
+  function brandOf(a) { return BRAND[a.brand] || ''; }
+  function metaOf(a) {
     var bits = [];
-    if (album.seats) bits.push(album.seats + ' places');
-    album.cats.forEach(function (k) { if (k !== 'atelier') bits.push(CAT[k].short); });
+    if (a.seats) bits.push(a.seats + ' places');
+    bits.push(CAT[a.cat].short);
+    if (a.color && a.title.toLowerCase().indexOf(COLOR[a.color].label.toLowerCase()) === -1) bits.push(COLOR[a.color].label);
     return bits;
   }
 
   /* ── URL <-> state, so other pages can deep-link a pre-filtered view ── */
   function readURL() {
     var q = new URLSearchParams(location.search);
-    var v = q.get('v'), p = q.get('p'), u = q.get('u');
-    if (v === 'atelier' && !u) u = 'atelier';           /* old ?v=atelier */
-    if (v && own(V_ALIAS, v)) v = V_ALIAS[v];
-    if (v && own(BRAND, v)) sel.v = v;
-    if (p) p.split(',').forEach(function (s) {
-      var n = /^\d+$/.test(s) ? parseInt(s, 10) : NaN;
-      if (SEATS.indexOf(n) !== -1 && sel.p.indexOf(n) === -1) sel.p.push(n);
+    FACETS.forEach(function (f) {
+      var raw = q.get(f);
+      if (!raw) return;
+      raw.split(',').forEach(function (s) {
+        s = s.trim().toLowerCase();
+        if (ALIAS[f] && own(ALIAS[f], s)) s = ALIAS[f][s];
+        var k = f === 'p' ? (/^\d+$/.test(s) ? parseInt(s, 10) : NaN) : s;
+        if (VALUES[f].indexOf(k) !== -1 && sel[f].indexOf(k) === -1) sel[f].push(k);
+      });
+      sel[f].sort(byOrder(f));
     });
-    sel.p.sort(function (a, b) { return a - b; });
-    if (u && own(CAT, u) && CAT_TOTAL[u]) sel.u = u;
   }
   function writeURL() {
     var q = [];
-    if (sel.v) q.push('v=' + sel.v);
-    if (sel.p.length) q.push('p=' + sel.p.join(','));
-    if (sel.u) q.push('u=' + sel.u);
+    FACETS.forEach(function (f) { if (sel[f].length) q.push(f + '=' + sel[f].join(',')); });
     history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : ''));
   }
 
   function matches(a, st) {
-    if (st.v && a.brand !== st.v) return false;
-    if (st.p.length && st.p.indexOf(a.seats) === -1) return false;
-    if (st.u && a.cats.indexOf(st.u) === -1) return false;
+    for (var i = 0; i < FACETS.length; i++) {
+      var f = FACETS[i];
+      if (st[f].length && st[f].indexOf(a[FIELD[f]]) === -1) return false;
+    }
     return true;
   }
-  /* How many albums picking `value` in `facet` would show, the other facets unchanged. */
-  function countFor(facet, value) {
-    var probe = { v: sel.v, p: sel.p, u: sel.u };
-    probe[facet] = facet === 'p' ? (value === null ? [] : [value]) : value;
+  /* How many albums row `f` set to just `k` would show (null: the row cleared),
+     the other rows unchanged. */
+  function countFor(f, k) {
+    var probe = {};
+    FACETS.forEach(function (g) { probe[g] = sel[g]; });
+    probe[f] = k === null ? [] : [k];
     var n = 0;
     for (var i = 0; i < ALBUMS.length; i++) if (matches(ALBUMS[i], probe)) n++;
     return n;
   }
 
   /* ── Filter chips ── */
-  function isActive(facet, value) {
-    if (facet !== 'p') return sel[facet] === value;
-    return value === null ? sel.p.length === 0 : sel.p.indexOf(value) !== -1;
-  }
   /* A chip that would show nothing is greyed out instead of hidden, so the rows
      never jump around. */
-  function chip(facet, value, label, count) {
-    var on = isActive(facet, value);
+  function chip(f, k, count) {
+    var on = k === null ? !sel[f].length : sel[f].indexOf(k) !== -1;
     var off = !on && count === 0;
-    return '<button type="button" class="chip' + (on ? ' active' : '') + '" data-facet="' + facet +
-      '" data-value="' + (value === null ? '' : value) + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + '>' +
-      esc(label) + (off ? '' : ' <span class="chip-count">(' + count + ')</span>') +
+    var dot = f === 'c' && k !== null ? '<span class="chip-dot" style="background:' + esc(COLOR[k].swatch) + '"></span>' : '';
+    return '<button type="button" class="chip' + (on ? ' active' : '') + '" data-facet="' + f +
+      '" data-value="' + (k === null ? '' : esc(k)) + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + '>' +
+      dot + esc(k === null ? ALL[f] : label(f, k)) + (off ? '' : ' <span class="chip-count">(' + count + ')</span>') +
       '</button>';
   }
 
   var filtersEl = document.getElementById('gal-filters');
-  var facetEls = {
-    v: document.querySelector('#facet-v .facet-chips'),
-    p: document.querySelector('#facet-p .facet-chips'),
-    u: document.querySelector('#facet-u .facet-chips')
-  };
+  var facetEls = {};
+  FACETS.forEach(function (f) { facetEls[f] = document.querySelector('#facet-' + f + ' .facet-chips'); });
 
   function renderFacets() {
     /* Rebuilding the chips drops focus: remember which one was pressed. */
-    var f = document.activeElement;
-    var keep = f && f.classList && f.classList.contains('chip') ? { facet: f.dataset.facet, value: f.dataset.value } : null;
+    var a = document.activeElement;
+    var keep = a && a.classList && a.classList.contains('chip') ? { facet: a.dataset.facet, value: a.dataset.value } : null;
 
-    var html = chip('v', null, 'Toutes', countFor('v', null));
-    B_ORDER.forEach(function (k) { html += chip('v', k, BRAND[k], countFor('v', k)); });
-    facetEls.v.innerHTML = html;
-
-    facetEls.p.parentElement.hidden = !SEATS.length;
-    html = chip('p', null, 'Toutes', countFor('p', null));
-    SEATS.forEach(function (n) { html += chip('p', n, n + ' places', countFor('p', n)); });
-    facetEls.p.innerHTML = html;
-
-    html = chip('u', null, 'Toutes', countFor('u', null));
-    C_ORDER.forEach(function (k) { if (CAT_TOTAL[k]) html += chip('u', k, CAT[k].label, countFor('u', k)); });
-    facetEls.u.innerHTML = html;
+    FACETS.forEach(function (f) {
+      facetEls[f].parentElement.hidden = !VALUES[f].length;
+      var html = chip(f, null, countFor(f, null));
+      VALUES[f].forEach(function (k) { html += chip(f, k, countFor(f, k)); });
+      facetEls[f].innerHTML = html;
+    });
 
     if (keep) {
       var row = facetEls[keep.facet];
@@ -648,10 +673,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var cards = '';
     for (var k = Math.min(2, n - 1); k >= 1; k--) {
       cards += '<span class="stack-card is-back' + k + '"><img src="' + esc(photo(a, a.photos[k])) +
-        '" alt="" loading="lazy" decoding="async" width="600" height="400"></span>';
+        '" alt="" loading="lazy" decoding="async" ' + dims(a, a.photos[k], 600) + '></span>';
     }
     cards += '<span class="stack-card is-front"><img src="' + esc(photo(a, a.photos[0])) + '" alt="' + esc(a.title) +
-      '" loading="lazy" decoding="async" width="600" height="400"><span class="stack-count">' + STACK_ICON + n + '</span></span>';
+      '" loading="lazy" decoding="async" ' + dims(a, a.photos[0], 600) + '><span class="stack-count">' + STACK_ICON + n + '</span></span>';
 
     var meta = metaOf(a);
     var dot = a.color ? '<span class="chip-dot" style="background:' + esc(COLOR[a.color].swatch) + '"></span>' : '';
@@ -679,9 +704,11 @@ document.addEventListener('DOMContentLoaded', function () {
     gridEl.innerHTML = '';
 
     var active = [];
-    if (sel.v) active.push(BRAND[sel.v]);
-    if (sel.p.length) active.push(sel.p.join(' · ') + ' places');
-    if (sel.u) active.push(CAT[sel.u].label);
+    FACETS.forEach(function (f) {
+      if (!sel[f].length) return;
+      active.push(f === 'p' ? orList(sel.p.map(String)) + ' places'
+        : orList(sel[f].map(function (k) { return label(f, k); })));
+    });
     var photos = current.reduce(function (s, a) { return s + a.photos.length; }, 0);
     countEl.innerHTML = '<b>' + current.length + '</b> album' + (current.length > 1 ? 's' : '') +
       ' · ' + photos + ' photo' + (photos > 1 ? 's' : '') + (active.length ? ' — ' + esc(active.join(' · ')) : '');
@@ -697,21 +724,22 @@ document.addEventListener('DOMContentLoaded', function () {
   filtersEl.addEventListener('click', function (e) {
     var btn = e.target.closest('.chip');
     if (!btn || btn.disabled) return;
-    var facet = btn.dataset.facet;
+    var f = btn.dataset.facet;
     var raw = btn.dataset.value;
-    var value = raw === '' ? null : (facet === 'p' ? parseInt(raw, 10) : raw);
-    if (facet === 'p') {
-      if (value === null) { if (!sel.p.length) return; sel.p = []; }
-      else if (sel.p.indexOf(value) === -1) sel.p = sel.p.concat([value]).sort(function (a, b) { return a - b; });
-      else sel.p = sel.p.filter(function (n) { return n !== value; });
+    if (raw === '') {
+      /* "Tous" clears the row */
+      if (!sel[f].length) return;
+      sel[f] = [];
     } else {
-      if (sel[facet] === value) return;
-      sel[facet] = value;
+      var k = f === 'p' ? parseInt(raw, 10) : raw;
+      sel[f] = sel[f].indexOf(k) === -1
+        ? sel[f].concat([k]).sort(byOrder(f))
+        : sel[f].filter(function (x) { return x !== k; });
     }
     apply();
   });
   resetEl.addEventListener('click', function () {
-    sel = { v: null, p: [], u: null };
+    sel = { u: [], v: [], p: [], c: [] };
     apply();
   });
   moreBtn.addEventListener('click', renderMore);
@@ -737,9 +765,9 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('lb-title').textContent = a.title;
     document.getElementById('lb-meta').textContent = metaOf(a).concat(a.photos.length + ' photos').join(' · ');
     var html = '';
-    a.photos.forEach(function (n, i) {
-      html += '<button type="button" class="lb-thumb" data-i="' + i + '" aria-label="Photo ' + (i + 1) + ' sur ' + a.photos.length + '">' +
-        '<img src="' + esc(photo(a, n)) + '" alt="" loading="lazy" decoding="async" width="600" height="400"></button>';
+    a.photos.forEach(function (ph, i) {
+      html += '<button type="button" class="lb-thumb" data-i="' + i + '" style="--ar:' + ratioOf(a, ph) + '" aria-label="Photo ' + (i + 1) + ' sur ' + a.photos.length + '">' +
+        '<img src="' + esc(photo(a, ph)) + '" alt="" loading="lazy" decoding="async" ' + dims(a, ph, 600) + '></button>';
     });
     lbThumbs.innerHTML = html;
     lastFocus = document.activeElement;
@@ -770,16 +798,20 @@ document.addEventListener('DOMContentLoaded', function () {
   function show(i, instant) {
     var n = album.photos.length;
     at = (i + n) % n;
-    var num = album.photos[at];
-    var want = album.id + '/' + num;
+    var ph = album.photos[at];
+    var want = album.id + '/' + at;
     /* The 600px copy is usually cached by the grid or the strip, so it shows at once;
        the 1400px file replaces it as soon as it has loaded. */
+    var ar = ratioOf(album, ph);
     lbImg.dataset.want = want;
-    lbImg.src = photo(album, num, 600);
+    lbImg.style.setProperty('--ar', ar);
+    lbImg.width = 1400;
+    lbImg.height = Math.round(1400 / ar);
+    lbImg.src = photo(album, ph, 600);
     lbImg.alt = album.title + ' — photo ' + (at + 1) + ' sur ' + n;
     var hi = new Image();
     hi.onload = function () { if (lbImg.dataset.want === want) lbImg.src = hi.src; };
-    hi.src = photo(album, num, 1400);
+    hi.src = photo(album, ph, 1400);
     lbCount.textContent = (at + 1) + ' / ' + n;
 
     var thumbs = lbThumbs.children;
@@ -840,7 +872,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   var totalEl = document.getElementById('gal-total');
-  if (totalEl) totalEl.textContent = ALBUMS.filter(function (a) { return a.brand; }).length;
+  if (totalEl) totalEl.textContent = ALBUMS.length;
 
   readURL();
   apply();

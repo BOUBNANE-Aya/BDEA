@@ -8,6 +8,10 @@ scripts/contact-sheets/
 # Photo masters, build input only: scripts/optimize-media.js turns these into
 # assets/opt, which is what the site actually serves. Kept out of git so the
 # repo stays small — compress with scripts/compress-masters.js after adding new ones.
+# "new version" is the client's photo library (type / marque / modèle), served from
+# assets/opt/realisations; the vehicle folders after it are the older flat library
+# it replaced, which optimize-media.js no longer reads.
+assets/images/new version/
 assets/images/Employees pictures/
 assets/images/Intro and main Page pictures/
 assets/images/Jac - Marron/

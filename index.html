@@ -55,8 +55,17 @@
   <style>
   .shx-link { position:absolute; inset:0; z-index:1; }
   .nej-link { position:absolute; inset:0; z-index:4; }
-  .shx-cap, .shx-count { z-index:2; }
+  /* Caption and counter sit over the link but let clicks through to it. */
+  .shx-cap, .shx-count, .shx-go { z-index:2; pointer-events:none; }
   .shx-nav { z-index:3; }
+  .shx-go {
+    position:absolute; top:1rem; right:1rem; display:inline-flex; align-items:center; gap:.4rem;
+    padding:.45rem .85rem; border-radius:999px; font-size:.75rem; font-weight:500; color:#fff;
+    background:rgba(5,0,98,.42); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    transition:background .2s;
+  }
+  .shx-stage:hover .shx-go, .shx-link:focus-visible ~ .shx-go { background:rgba(5,0,98,.72); }
+  .shx-link:focus-visible { outline:3px solid #9D8EBF; outline-offset:-3px; border-radius:18px; }
 
   /* ══ Chiffres clés — compteurs animés ══ */
   .stat-row { display:grid; grid-template-columns:repeat(2,1fr); gap:2.25rem 1.25rem; }
@@ -305,16 +314,25 @@
   .gamme-row { display:flex; gap:1rem; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding-bottom:4px; }
   .gamme-row::-webkit-scrollbar { display:none; }
   .gamme-card {
-    flex-shrink:0; width:200px; border-radius:14px; overflow:hidden;
+    flex-shrink:0; width:220px; border-radius:14px; overflow:hidden;
     border:1.5px solid #ECEAF2; background:#fff; cursor:pointer;
     transition:border-color .2s,box-shadow .2s; scroll-snap-align:start;
     text-align:left; padding:0;
   }
   .gamme-card:hover { border-color:#9D8EBF; box-shadow:0 4px 20px rgba(33,38,119,.1); }
-  .gamme-card img { width:100%; height:130px; object-fit:cover; display:block; }
-  .gamme-card-body { padding:.75rem .9rem; }
-  .gamme-card-name { font-family:'Clash Display',sans-serif; font-weight:600; font-size:.875rem; color:#050062; line-height:1.2; }
-  .gamme-card-sub { font-size:.7rem; color:#6B6B86; margin-top:.1rem; }
+  .gamme-card-media { position:relative; display:block; }
+  .gamme-card img { width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; display:block; }
+  /* seat count, from the "17 p" in the photo library's folder names */
+  .gamme-card-seats {
+    position:absolute; left:.6rem; bottom:.6rem; padding:.28rem .65rem; border-radius:999px;
+    background:rgba(5,0,98,.72); color:#fff; font-size:.72rem; font-weight:600; line-height:1.2;
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .gamme-card-body { display:block; padding:.75rem .9rem; }
+  .gamme-card-name { display:block; font-family:'Clash Display',sans-serif; font-weight:600; font-size:.9rem; color:#050062; line-height:1.2; }
+  .gamme-card-sub { display:block; font-size:.72rem; color:#6B6B86; margin-top:.15rem; }
+  .gamme-all { display:inline-flex; align-items:center; gap:.4rem; margin-top:1.1rem; font-size:.8125rem; font-weight:500; color:#212677; transition:color .2s; }
+  .gamme-all:hover { color:#7660A8; }
 
   /* ══ Auto Nejma flagship ══ */
   .nej-display { position:relative; overflow:hidden; border-radius:20px; aspect-ratio:16/9; background:#ECEAF2; }
@@ -454,12 +472,12 @@
   <div class="absolute inset-0">
     <!-- swap: client video -->
     <video class="hidden md:block w-full h-full object-cover" muted loop playsinline preload="none"
-      poster="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/1-1400.webp">
+      poster="assets/opt/realisations/special-vip/mb-sprinter-vip-rafi/1-1400.webp">
       <source src="assets/videos/hero-web.webm" type="video/webm">
       <source src="assets/videos/hero-web.mp4" type="video/mp4">
     </video>
     <img class="md:hidden w-full h-full object-cover"
-      src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/1-1400.webp"
+      src="assets/opt/realisations/special-vip/mb-sprinter-vip-rafi/1-1400.webp"
       alt="Aménagement intérieur premium — véhicule transformé par BDEA Carrosserie" width="800" height="1200">
   </div>
   <div class="hero-scrim absolute inset-0 z-[1]"></div>
@@ -508,25 +526,31 @@
   </div>
 </section>
 
-<!-- ===== 2 · En images — showcase slider (20 réalisations) ===== -->
+<!-- ===== 2 · En images — showcase slider: everyday transport-touristique builds, each slide
+     linking to its gallery filter (built by scripts/generate-home.js) ===== -->
 <section id="showcase" class="py-20 md:py-28 lg:py-32 overflow-hidden">
   <div class="max-w-7xl mx-auto px-5">
     <p data-reveal class="text-xs font-semibold tracking-[0.2em] uppercase text-brand-purple mb-4">En images</p>
     <h2 data-reveal data-delay="1" class="font-display font-semibold text-brand-ink text-[clamp(1.8rem,3vw+0.4rem,3rem)] leading-[1.12] max-w-xl mb-10">
-      Vingt véhicules, vingt aménagements sur&nbsp;mesure.
+      Chaque modèle, un aménagement sur&nbsp;mesure.
     </h2>
 
     <div data-reveal data-delay="2" class="shx" id="shx">
       <!-- Stage — two stacked layers crossfade, so only 2 large images sit in the DOM at once -->
       <div class="shx-stage">
-        <img class="shx-layer active" id="shx-a" src="assets/images/showcase/01.webp"
-             alt="Sprinter VIP Rafi — habitacle VIP sur mesure" width="1400" height="875">
+        <img class="shx-layer active" id="shx-a" src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/5-1400.webp"
+             alt="Sprinter Luxe — Noir · 17 places" width="1400" height="875">
         <img class="shx-layer" id="shx-b" alt="" aria-hidden="true" width="1400" height="875">
         <div class="shx-scrim" aria-hidden="true"></div>
-        <a class="shx-link" href="gallery.html" aria-label="Voir toutes nos réalisations dans la galerie"></a>
+        <!-- the whole photo opens the gallery on this model; main.js swaps href and label per slide -->
+        <a class="shx-link" href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=noir" aria-label="Voir Sprinter Luxe — Noir · 17 places dans la galerie"></a>
+        <span class="shx-go" aria-hidden="true">
+          Voir dans la galerie
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 8h14M9 2l6 6-6 6"/></svg>
+        </span>
 
-        <p class="shx-cap" id="shx-cap">Sprinter VIP Rafi — habitacle VIP sur mesure</p>
-        <span class="shx-count" id="shx-count" aria-hidden="true"><b>01</b>&thinsp;/&thinsp;20</span>
+        <p class="shx-cap" id="shx-cap">Sprinter Luxe — Noir · 17 places</p>
+        <span class="shx-count" id="shx-count" aria-hidden="true"><b>01</b>&thinsp;/&thinsp;15</span>
 
         <button type="button" class="shx-nav shx-prev" id="shx-prev" aria-label="Image précédente">
           <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L4 8l6 6"/></svg>
@@ -539,86 +563,98 @@
       <!-- Rail — the current image as a small square, passed ones to the left, upcoming to the right -->
       <div class="shx-rail-wrap">
         <div class="shx-rail" id="shx-rail" role="tablist" aria-label="Choisir une réalisation">
+          <!-- showcase:rail — generated by scripts/generate-home.js, do not hand-edit -->
           <button type="button" class="shx-thumb is-current" role="tab" aria-selected="true" tabindex="0"
-                  data-i="0" data-cap="Sprinter VIP Rafi — habitacle VIP sur mesure" aria-label="Sprinter VIP Rafi — habitacle VIP sur mesure">
+                  data-i="0" data-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/5-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=noir"
+                  data-cap="Sprinter Luxe — Noir · 17 places" aria-label="Sprinter Luxe — Noir · 17 places">
             <img src="assets/images/showcase/thumbs/01.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="1" data-cap="Sprinter VIP Rafi — sellerie cuir cognac" aria-label="Sprinter VIP Rafi — sellerie cuir cognac">
+                  data-i="1" data-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/2-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=bordo"
+                  data-cap="Sprinter Luxe — Bordo · 17 places" aria-label="Sprinter Luxe — Bordo · 17 places">
             <img src="assets/images/showcase/thumbs/02.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="2" data-cap="Sprinter VIP Light — aménagement clair" aria-label="Sprinter VIP Light — aménagement clair">
+                  data-i="2" data-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-gris-cuire-17-p/3-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=gris"
+                  data-cap="Sprinter Luxe — Gris cuir · 17 places" aria-label="Sprinter Luxe — Gris cuir · 17 places">
             <img src="assets/images/showcase/thumbs/03.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="3" data-cap="Sprinter — navette aéroport" aria-label="Sprinter — navette aéroport">
+                  data-i="3" data-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-tabacco-17-p/2-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=tabacco"
+                  data-cap="Sprinter Luxe — Tabacco · 17 places" aria-label="Sprinter Luxe — Tabacco · 17 places">
             <img src="assets/images/showcase/thumbs/04.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="4" data-cap="Sprinter Luxe — finition Bordo" aria-label="Sprinter Luxe — finition Bordo">
+                  data-i="4" data-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-sprinter-premuim-17-p/1-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=noir"
+                  data-cap="Sprinter Premium · 17 places" aria-label="Sprinter Premium · 17 places">
             <img src="assets/images/showcase/thumbs/05.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="5" data-cap="Sprinter Luxe — finition Marron" aria-label="Sprinter Luxe — finition Marron">
+                  data-i="5" data-src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-crafter-new-models-2026/vw-crafter-noir-premuim-17-p-ch/2-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=17&amp;c=noir"
+                  data-cap="Crafter 2026 — Noir Premium · 17 places" aria-label="Crafter 2026 — Noir Premium · 17 places">
             <img src="assets/images/showcase/thumbs/06.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="6" data-cap="Sprinter Luxe — finition Noir" aria-label="Sprinter Luxe — finition Noir">
+                  data-i="6" data-src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-crafter-new-models-2026/vw-crafter-broown-17-p-ch/5-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=17&amp;c=marron"
+                  data-cap="Crafter 2026 — Marron · 17 places" aria-label="Crafter 2026 — Marron · 17 places">
             <img src="assets/images/showcase/thumbs/07.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="7" data-cap="Sprinter Premium — cuir gris" aria-label="Sprinter Premium — cuir gris">
+                  data-i="7" data-src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-crafter-new-models-2026/vw-crafter-red-11-p-ch/2-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=11&amp;c=rouge"
+                  data-cap="Crafter 2026 — Rouge · 11 places" aria-label="Crafter 2026 — Rouge · 11 places">
             <img src="assets/images/showcase/thumbs/08.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="8" data-cap="Sprinter Premium — habitacle complet" aria-label="Sprinter Premium — habitacle complet">
+                  data-i="8" data-src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-15-20-p-ok/2-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=20"
+                  data-cap="Crafter — Modèle 15 · 20 places" aria-label="Crafter — Modèle 15 · 20 places">
             <img src="assets/images/showcase/thumbs/09.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="9" data-cap="Sprinter Tourer — modèle 1" aria-label="Sprinter Tourer — modèle 1">
+                  data-i="9" data-src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-8-18-p-ok/2-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=18"
+                  data-cap="Crafter — Modèle 8 · 18 places" aria-label="Crafter — Modèle 8 · 18 places">
             <img src="assets/images/showcase/thumbs/10.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="10" data-cap="Sprinter Tourer — modèle 2" aria-label="Sprinter Tourer — modèle 2">
+                  data-i="10" data-src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-1-17-p-ok/2-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=17"
+                  data-cap="Crafter — Modèle 1 · 17 places" aria-label="Crafter — Modèle 1 · 17 places">
             <img src="assets/images/showcase/thumbs/11.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="11" data-cap="Sprinter Tourer — modèle 3" aria-label="Sprinter Tourer — modèle 3">
+                  data-i="11" data-src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-20-11-p/2-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=11"
+                  data-cap="Crafter — Modèle 20 · 11 places" aria-label="Crafter — Modèle 20 · 11 places">
             <img src="assets/images/showcase/thumbs/12.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="12" data-cap="Volkswagen Crafter — 17 places" aria-label="Volkswagen Crafter — 17 places">
+                  data-i="12" data-src="assets/opt/realisations/transport-touristique-tt/renault-master/rm-transport-touristique-model-2-17-p/1-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=renault&amp;p=17"
+                  data-cap="Master — Modèle 2 · 17 places" aria-label="Master — Modèle 2 · 17 places">
             <img src="assets/images/showcase/thumbs/13.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="13" data-cap="Volkswagen Crafter — 18 places" aria-label="Volkswagen Crafter — 18 places">
+                  data-i="13" data-src="assets/opt/realisations/transport-touristique-tt/iveco/1-minibus-iveco-32-p-g-ch-transport-touristique/4-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=iveco&amp;p=32"
+                  data-cap="Minibus Iveco · 32 places" aria-label="Minibus Iveco · 32 places">
             <img src="assets/images/showcase/thumbs/14.webp" alt="" loading="lazy" width="200" height="200">
           </button>
           <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="14" data-cap="Volkswagen Crafter — 20 places" aria-label="Volkswagen Crafter — 20 places">
+                  data-i="14" data-src="assets/opt/realisations/transport-touristique-tt/jac-10p-c/1-1400.webp"
+                  data-href="gallery.html?u=tourisme&amp;v=jac&amp;p=10"
+                  data-cap="Minibus JAC · 10 places" aria-label="Minibus JAC · 10 places">
             <img src="assets/images/showcase/thumbs/15.webp" alt="" loading="lazy" width="200" height="200">
           </button>
-          <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="15" data-cap="Crafter nouveau modèle — finition noire" aria-label="Crafter nouveau modèle — finition noire">
-            <img src="assets/images/showcase/thumbs/16.webp" alt="" loading="lazy" width="200" height="200">
-          </button>
-          <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="16" data-cap="Crafter nouveau modèle — finition rouge" aria-label="Crafter nouveau modèle — finition rouge">
-            <img src="assets/images/showcase/thumbs/17.webp" alt="" loading="lazy" width="200" height="200">
-          </button>
-          <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="17" data-cap="Renault Master — aménagement sur mesure" aria-label="Renault Master — aménagement sur mesure">
-            <img src="assets/images/showcase/thumbs/18.webp" alt="" loading="lazy" width="200" height="200">
-          </button>
-          <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="18" data-cap="Minibus Iveco — transport touristique" aria-label="Minibus Iveco — transport touristique">
-            <img src="assets/images/showcase/thumbs/19.webp" alt="" loading="lazy" width="200" height="200">
-          </button>
-          <button type="button" class="shx-thumb" role="tab" aria-selected="false" tabindex="-1"
-                  data-i="19" data-cap="JAC — finition marron" aria-label="JAC — finition marron">
-            <img src="assets/images/showcase/thumbs/20.webp" alt="" loading="lazy" width="200" height="200">
-          </button>
+          <!-- /showcase:rail -->
         </div>
       </div>
     </div>
@@ -679,6 +715,47 @@
   </div>
 </section>
 
+<!-- ===== 2c · Notre méthode — connected roadmap (same steps as about.html) ===== -->
+<!-- Generic process outline, pending the client's detailed Production Guide -->
+<section id="methode" class="py-20 md:py-28 lg:py-32 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-5">
+    <p data-reveal class="text-xs font-semibold tracking-[0.2em] uppercase text-brand-purple mb-4">Notre méthode</p>
+    <h2 data-reveal data-delay="1" class="font-display font-semibold text-brand-ink text-[clamp(1.8rem,3vw+0.4rem,3rem)] leading-tight max-w-xl mb-16">
+      Du premier contact à la livraison.
+    </h2>
+
+    <div class="relative grid sm:grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-12">
+      <div class="roadmap-line" aria-hidden="true"></div>
+
+      <div data-reveal>
+        <div class="roadmap-node"><span class="font-display font-bold text-brand-blue text-lg">01</span></div>
+        <h3 class="font-display font-semibold text-brand-ink text-base mt-4">Contact & analyse</h3>
+        <p class="mt-1.5 text-brand-mist text-sm leading-relaxed">Étude de votre besoin et de vos contraintes opérationnelles.</p>
+      </div>
+      <div data-reveal data-delay="1">
+        <div class="roadmap-node"><span class="font-display font-bold text-brand-blue text-lg">02</span></div>
+        <h3 class="font-display font-semibold text-brand-ink text-base mt-4">Conception & devis</h3>
+        <p class="mt-1.5 text-brand-mist text-sm leading-relaxed">Proposition technique et chiffrage détaillé du projet.</p>
+      </div>
+      <div data-reveal data-delay="2">
+        <div class="roadmap-node"><span class="font-display font-bold text-brand-blue text-lg">03</span></div>
+        <h3 class="font-display font-semibold text-brand-ink text-base mt-4">Fabrication en atelier</h3>
+        <p class="mt-1.5 text-brand-mist text-sm leading-relaxed">Réalisation par nos équipes, du châssis à la finition.</p>
+      </div>
+      <div data-reveal data-delay="3">
+        <div class="roadmap-node"><span class="font-display font-bold text-brand-blue text-lg">04</span></div>
+        <h3 class="font-display font-semibold text-brand-ink text-base mt-4">Contrôle qualité</h3>
+        <p class="mt-1.5 text-brand-mist text-sm leading-relaxed">Vérifications conformes à notre certification ISO 9001:2015.</p>
+      </div>
+      <div data-reveal data-delay="4">
+        <div class="roadmap-node"><span class="font-display font-bold text-brand-blue text-lg">05</span></div>
+        <h3 class="font-display font-semibold text-brand-ink text-base mt-4">Livraison & SAV</h3>
+        <p class="mt-1.5 text-brand-mist text-sm leading-relaxed">Remise du véhicule et suivi après-vente sur la durée.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== 3 · CTA Band ===== -->
 <section id="contact" class="relative overflow-hidden">
   <div class="bg-gradient-to-br from-brand-blue to-brand-purple py-14 md:py-16">
@@ -724,7 +801,7 @@
 
 
 
-<!-- ===== 4b · Nos gammes — tabbed product lines ===== -->
+<!-- ===== 4b · Nos gammes — one tab per brand, cards by type de transport and seats ===== -->
 <section id="gammes" class="py-20 md:py-28 lg:py-32">
   <div class="max-w-7xl mx-auto px-5">
     <p data-reveal class="text-xs font-semibold tracking-[0.2em] uppercase text-brand-purple mb-4">Nos gammes</p>
@@ -732,142 +809,150 @@
       Des gammes pensées pour chaque usage.
     </h2>
 
-    <!-- Tab pills -->
-    <div data-reveal class="gamme-tabs mb-8" role="tablist" aria-label="Gammes de véhicules">
-      <button class="gamme-tab active" role="tab" aria-selected="true" aria-controls="gpanel-sprinter" id="gtab-sprinter">Sprinter</button>
-      <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-crafter" id="gtab-crafter" tabindex="-1">Crafter</button>
-      <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-master" id="gtab-master" tabindex="-1">Master</button>
-      <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-ducato" id="gtab-ducato" tabindex="-1">Ducato</button>
-      <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-boxer" id="gtab-boxer" tabindex="-1">Boxer</button>
+    <!-- gammes — a tab per brand, a card per type de transport and seat count; generated by scripts/generate-home.js, do not hand-edit -->
+    <div data-reveal class="gamme-tabs mb-8" role="tablist" aria-label="Marques">
+      <button class="gamme-tab active" role="tab" aria-selected="true" aria-controls="gpanel-mercedes" id="gtab-mercedes">Mercedes-Benz</button>
+      <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-volkswagen" id="gtab-volkswagen" tabindex="-1">Volkswagen</button>
+      <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-renault" id="gtab-renault" tabindex="-1">Renault</button>
+      <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-fiat" id="gtab-fiat" tabindex="-1">Fiat</button>
       <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-iveco" id="gtab-iveco" tabindex="-1">Iveco</button>
       <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-man" id="gtab-man" tabindex="-1">MAN</button>
+      <button class="gamme-tab" role="tab" aria-selected="false" aria-controls="gpanel-jac" id="gtab-jac" tabindex="-1">JAC</button>
     </div>
 
-    <div class="gamme-panel active" id="gpanel-sprinter" role="tabpanel" aria-labelledby="gtab-sprinter">
-      <p class="text-brand-mist text-sm mb-5">Mercedes Sprinter aménagé sur mesure — cuir premium, tables intégrées, système multimédia et finitions luxe.</p>
+    <div class="gamme-panel active" id="gpanel-mercedes" role="tabpanel" aria-labelledby="gtab-mercedes">
+      <p class="text-brand-mist text-sm mb-5">Sprinter et Vito aménagés sur mesure : la gamme Luxe en quatre coloris, navettes de personnel, VIP et VIP spécial.</p>
       <div class="gamme-row">
-        <a class="gamme-card" href="gallery.html?v=sprinter&amp;u=vip" aria-label="Sprinter — Sprinter Luxe">
-          <img src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Marron/1-600.webp" alt="Sprinter — Sprinter Luxe" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Sprinter Luxe</p><p class="gamme-card-sub">Sprinter</p></div>
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17" aria-label="Mercedes-Benz — Transport touristique, 17 places : voir les 8 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/5-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">17 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">8 aménagements</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?v=sprinter&amp;u=personnel" aria-label="Sprinter — Navette aéroport">
-          <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Airport Budas/4-600.webp" alt="Sprinter — Navette aéroport" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Navette aéroport</p><p class="gamme-card-sub">Sprinter</p></div>
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=16" aria-label="Mercedes-Benz — Transport touristique, 16 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/mb-old-model-16p-m1/1-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">16 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">1 aménagement</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?v=sprinter&amp;u=tourisme" aria-label="Sprinter — Tourisme de luxe">
-          <img src="assets/opt/Mercedes Sprinter - Special/MB - Tourer Model 1/1-600.webp" alt="Sprinter — Tourisme de luxe" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Tourisme de luxe</p><p class="gamme-card-sub">Sprinter</p></div>
+        <a class="gamme-card" href="gallery.html?u=personnel&amp;v=mercedes" aria-label="Mercedes-Benz — Transport de personnel : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-personnel-tp/mercedes-benz/mb-airport-budas-transport-personnel/4-600.webp" alt="" loading="lazy" width="600" height="400"></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport de personnel</span><span class="gamme-card-sub">1 aménagement</span></span>
+        </a>
+        <a class="gamme-card" href="gallery.html?u=vip&amp;v=mercedes" aria-label="Mercedes-Benz — VIP : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/vip/mercedes-benz/1-mb-sprinter-vip-light/5-600.webp" alt="" loading="lazy" width="600" height="400"></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">VIP</span><span class="gamme-card-sub">1 aménagement</span></span>
+        </a>
+        <a class="gamme-card" href="gallery.html?u=vip-special&amp;v=mercedes" aria-label="Mercedes-Benz — VIP spécial : voir les 5 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/special-vip/mb-sprinter-vip-rafi/4-600.webp" alt="" loading="lazy" width="600" height="400"></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">VIP spécial</span><span class="gamme-card-sub">5 aménagements</span></span>
         </a>
       </div>
+      <a class="gamme-all" href="gallery.html?v=mercedes">Toutes les réalisations Mercedes-Benz (16)<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h14M9 2l6 6-6 6"/></svg></a>
     </div>
 
-    <div class="gamme-panel" id="gpanel-crafter" role="tabpanel" aria-labelledby="gtab-crafter">
-      <p class="text-brand-mist text-sm mb-5">Volkswagen Crafter transformé en minibus — disponible en 17, 18 et 20 places. Cliquez pour voir les modèles de chaque configuration.</p>
+    <div class="gamme-panel" id="gpanel-volkswagen" role="tabpanel" aria-labelledby="gtab-volkswagen">
+      <p class="text-brand-mist text-sm mb-5">Crafter de 11 à 20 places : la nouvelle gamme 2026 et plus de quinze modèles livrés, jusqu'au semi-VIP.</p>
       <div class="gamme-row">
-        <a class="gamme-card" href="gallery.html?v=crafter&amp;p=17" aria-label="Crafter — 17 places">
-          <img src="assets/opt/Volkswagen Crafter/1_VW Model 10 - 17 P/1-600.webp" alt="Crafter — 17 places" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">17 places</p><p class="gamme-card-sub">Crafter</p></div>
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=17" aria-label="Volkswagen — Transport touristique, 17 places : voir les 11 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-crafter-new-models-2026/vw-crafter-noir-premuim-17-p-ch/2-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">17 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">11 aménagements</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?v=crafter&amp;p=18" aria-label="Crafter — 18 places">
-          <img src="assets/opt/Volkswagen Crafter/3_VW Model 8 - 18 p/1-600.webp" alt="Crafter — 18 places" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">18 places</p><p class="gamme-card-sub">Crafter</p></div>
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=18" aria-label="Volkswagen — Transport touristique, 18 places : voir les 5 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-4-18-p-ok/2-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">18 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">5 aménagements</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?v=crafter&amp;p=20" aria-label="Crafter — 20 places">
-          <img src="assets/opt/Volkswagen Crafter/5_VW Model 13 - 20 P/1-600.webp" alt="Crafter — 20 places" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">20 places</p><p class="gamme-card-sub">Crafter</p></div>
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=20" aria-label="Volkswagen — Transport touristique, 20 places : voir les 4 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-14-20-p-ok/5-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">20 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">4 aménagements</span></span>
+        </a>
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=11" aria-label="Volkswagen — Transport touristique, 11 places : voir les 2 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-crafter-new-models-2026/vw-crafter-red-11-p-ch/2-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">11 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">2 aménagements</span></span>
+        </a>
+        <a class="gamme-card" href="gallery.html?u=semi-vip&amp;v=volkswagen&amp;p=17" aria-label="Volkswagen — Semi-VIP, 17 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/semi-vip/volkswagen/vw-crafter-tt-semi-vip-17p/2-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">17 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Semi-VIP</span><span class="gamme-card-sub">1 aménagement</span></span>
         </a>
       </div>
+      <a class="gamme-all" href="gallery.html?v=volkswagen">Toutes les réalisations Volkswagen (23)<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h14M9 2l6 6-6 6"/></svg></a>
     </div>
 
-    <div class="gamme-panel" id="gpanel-master" role="tabpanel" aria-labelledby="gtab-master">
-      <p class="text-brand-mist text-sm mb-5">Renault Master — aménagement élaboré, idéal pour le transport semi-VIP et le tourisme régional.</p>
+    <div class="gamme-panel" id="gpanel-renault" role="tabpanel" aria-labelledby="gtab-renault">
+      <p class="text-brand-mist text-sm mb-5">Master pour le transport touristique, de personnel et scolaire, de 17 à 26 places.</p>
       <div class="gamme-row">
-        <a class="gamme-card" href="gallery.html?v=master" aria-label="Master — Configuration semi-VIP">
-          <img src="assets/opt/Renault Master/Renault Master - Model 1/1-600.webp" alt="Master — Configuration semi-VIP" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Configuration semi-VIP</p><p class="gamme-card-sub">Master</p></div>
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=renault&amp;p=17" aria-label="Renault — Transport touristique, 17 places : voir les 2 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/renault-master/rm-transport-touristique-model-1-17-p/2-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">17 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">2 aménagements</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?v=master&amp;u=scolaire" aria-label="Master — Transport scolaire">
-          <img src="assets/opt/Renault Master/Renault Master - Model 2/1-600.webp" alt="Master — Transport scolaire" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Transport scolaire</p><p class="gamme-card-sub">Master</p></div>
+        <a class="gamme-card" href="gallery.html?u=personnel&amp;v=renault&amp;p=20" aria-label="Renault — Transport de personnel, 20 places : voir les 2 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-personnel-tp/renault-master/new-rm-model-3-transport-personnel-20p/4-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">20 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport de personnel</span><span class="gamme-card-sub">2 aménagements</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?v=master" aria-label="Master — Tourisme régional">
-          <img src="assets/opt/Renault Master/Renault Master - Model 1/2-600.webp" alt="Master — Tourisme régional" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Tourisme régional</p><p class="gamme-card-sub">Master</p></div>
+        <a class="gamme-card" href="gallery.html?u=scolaire&amp;v=renault&amp;p=26" aria-label="Renault — Transport scolaire, 26 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-scolaire-ts/new-rm-model-5-transport-scolaire-26p-a-ch/3-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">26 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport scolaire</span><span class="gamme-card-sub">1 aménagement</span></span>
         </a>
       </div>
+      <a class="gamme-all" href="gallery.html?v=renault">Toutes les réalisations Renault (5)<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h14M9 2l6 6-6 6"/></svg></a>
     </div>
 
-    <div class="gamme-panel" id="gpanel-ducato" role="tabpanel" aria-labelledby="gtab-ducato">
-      <p class="text-brand-mist text-sm mb-5">Fiat Ducato — transformation complète pour la livraison premium, le transport médical ou l'aménagement spécial.</p>
+    <div class="gamme-panel" id="gpanel-fiat" role="tabpanel" aria-labelledby="gtab-fiat">
+      <p class="text-brand-mist text-sm mb-5">Ducato de 14 et 15 places pour le transport de personnel, et en version PMR accessible en fauteuil roulant.</p>
       <div class="gamme-row">
-        <a class="gamme-card" href="gallery.html?v=crafter" aria-label="Ducato — Utilitaire premium">
-          <img src="assets/opt/Volkswagen Crafter/12_VW Model 15 - 20 P/1-600.webp" alt="Ducato — Utilitaire premium" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Utilitaire premium</p><p class="gamme-card-sub">Ducato</p></div>
+        <a class="gamme-card" href="gallery.html?u=personnel&amp;v=fiat&amp;p=14" aria-label="Fiat — Transport de personnel, 14 places : voir les 3 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-personnel-tp/fiat-ducato/2-fiat-ducato-transport-touristique-14p-m3/3-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">14 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport de personnel</span><span class="gamme-card-sub">3 aménagements</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?v=crafter" aria-label="Ducato — Version médicale">
-          <img src="assets/opt/VW Crafter New Model 2026/VW Crafter - Broown/1-600.webp" alt="Ducato — Version médicale" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Version médicale</p><p class="gamme-card-sub">Ducato</p></div>
+        <a class="gamme-card" href="gallery.html?u=personnel&amp;v=fiat&amp;p=15" aria-label="Fiat — Transport de personnel, 15 places : voir les 2 aménagements dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-personnel-tp/fiat-ducato/4-fiat-ducato-transport-touristique-15p-m2/1-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">15 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport de personnel</span><span class="gamme-card-sub">2 aménagements</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?v=crafter" aria-label="Ducato — Caravane compact">
-          <img src="assets/opt/VW Crafter New Model 2026/VW Crafter - Red/1-600.webp" alt="Ducato — Caravane compact" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Caravane compact</p><p class="gamme-card-sub">Ducato</p></div>
+        <a class="gamme-card" href="gallery.html?u=pmr&amp;v=fiat&amp;p=10" aria-label="Fiat — Transport PMR, 10 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/disability-vehicule/1-fiat-ducato-disability-vehicle-10p/2-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">10 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport PMR</span><span class="gamme-card-sub">1 aménagement</span></span>
         </a>
       </div>
-    </div>
-
-    <div class="gamme-panel" id="gpanel-boxer" role="tabpanel" aria-labelledby="gtab-boxer">
-      <p class="text-brand-mist text-sm mb-5">Peugeot Boxer — aménagement de transport de personnel et transformation utilitaire sur mesure.</p>
-      <div class="gamme-row">
-        <a class="gamme-card" href="gallery.html?v=jac" aria-label="Boxer — Transport de personnel">
-          <img src="assets/opt/Jac - Marron/1-600.webp" alt="Boxer — Transport de personnel" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Transport de personnel</p><p class="gamme-card-sub">Boxer</p></div>
-        </a>
-        <a class="gamme-card" href="gallery.html?v=jac" aria-label="Boxer — Aménagement intérieur">
-          <img src="assets/opt/Jac - Marron/3-600.webp" alt="Boxer — Aménagement intérieur" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Aménagement intérieur</p><p class="gamme-card-sub">Boxer</p></div>
-        </a>
-        <a class="gamme-card" href="gallery.html?v=jac" aria-label="Boxer — Version utilitaire">
-          <img src="assets/opt/Renault Master/Renault Master - Model 2/2-600.webp" alt="Boxer — Version utilitaire" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Version utilitaire</p><p class="gamme-card-sub">Boxer</p></div>
-        </a>
-      </div>
+      <a class="gamme-all" href="gallery.html?v=fiat">Toutes les réalisations Fiat (6)<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h14M9 2l6 6-6 6"/></svg></a>
     </div>
 
     <div class="gamme-panel" id="gpanel-iveco" role="tabpanel" aria-labelledby="gtab-iveco">
-      <p class="text-brand-mist text-sm mb-5">Minibus Iveco — transformation grand tourisme, sièges inclinables, éclairage d'ambiance et rangements bagages.</p>
+      <p class="text-brand-mist text-sm mb-5">Minibus Iveco grand tourisme : 32 places, plus guide et chauffeur.</p>
       <div class="gamme-row">
-        <a class="gamme-card" href="gallery.html?v=iveco" aria-label="Iveco — Minibus grand tourisme">
-          <img src="assets/opt/Minibus Iveco/1-600.webp" alt="Iveco — Minibus grand tourisme" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Minibus grand tourisme</p><p class="gamme-card-sub">Iveco</p></div>
-        </a>
-        <a class="gamme-card" href="gallery.html?v=iveco" aria-label="Iveco — Habitacle passagers">
-          <img src="assets/opt/Minibus Iveco/4-600.webp" alt="Iveco — Habitacle passagers" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Habitacle passagers</p><p class="gamme-card-sub">Iveco</p></div>
-        </a>
-        <a class="gamme-card" href="gallery.html?v=iveco" aria-label="Iveco — Finitions intérieures">
-          <img src="assets/opt/Minibus Iveco/7-600.webp" alt="Iveco — Finitions intérieures" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Finitions intérieures</p><p class="gamme-card-sub">Iveco</p></div>
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=iveco&amp;p=32" aria-label="Iveco — Transport touristique, 32 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/iveco/1-minibus-iveco-32-p-g-ch-transport-touristique/4-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">32 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">1 aménagement</span></span>
         </a>
       </div>
+      <a class="gamme-all" href="gallery.html?v=iveco">Toutes les réalisations Iveco (1)<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h14M9 2l6 6-6 6"/></svg></a>
     </div>
 
     <div class="gamme-panel" id="gpanel-man" role="tabpanel" aria-labelledby="gtab-man">
-      <p class="text-brand-mist text-sm mb-5">MAN — autocar grand tourisme, TGE et TGL transformés pour le transport interurbain et le fret spécialisé.</p>
+      <p class="text-brand-mist text-sm mb-5">Autocars MAN TGL de 40 et 45 places, et MAN TGE rallongé pour le transport scolaire.</p>
       <div class="gamme-row">
-        <a class="gamme-card" href="gallery.html?u=tourisme" aria-label="MAN Autocar — Grand tourisme">
-          <img src="assets/opt/Intro and main Page pictures/5-600.webp" alt="MAN Autocar — Grand tourisme" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Grand tourisme</p><p class="gamme-card-sub">MAN Autocar</p></div>
+        <a class="gamme-card" href="gallery.html?u=personnel&amp;v=man&amp;p=40" aria-label="MAN — Transport de personnel, 40 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-personnel-tp/autocar-man/autocar-man-tgl-40-p-g-ch-m1-transport-personnel-1/2-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">40 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport de personnel</span><span class="gamme-card-sub">1 aménagement</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?u=tourisme" aria-label="MAN TGE — Van utilitaire">
-          <img src="assets/opt/Mercedes Sprinter - Special/MB - Tourer Model 2/1-600.webp" alt="MAN TGE — Van utilitaire" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Van utilitaire</p><p class="gamme-card-sub">MAN TGE</p></div>
+        <a class="gamme-card" href="gallery.html?u=personnel&amp;v=man&amp;p=45" aria-label="MAN — Transport de personnel, 45 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-personnel-tp/autocar-man/autocar-man-tgl-45-p-g-ch-m2-transport-personnel/2-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">45 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport de personnel</span><span class="gamme-card-sub">1 aménagement</span></span>
         </a>
-        <a class="gamme-card" href="gallery.html?u=tourisme" aria-label="MAN TGL — Porteur transformé">
-          <img src="assets/opt/Mercedes Sprinter - Special/MB - Tourer Model 3/1-600.webp" alt="MAN TGL — Porteur transformé" loading="lazy" width="400" height="260">
-          <div class="gamme-card-body"><p class="gamme-card-name">Porteur transformé</p><p class="gamme-card-sub">MAN TGL</p></div>
+        <a class="gamme-card" href="gallery.html?u=scolaire&amp;v=man&amp;p=35" aria-label="MAN — Transport scolaire, 35 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-scolaire-ts/man-tge-ts-35p-ch-rallangement/4-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">35 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport scolaire</span><span class="gamme-card-sub">1 aménagement</span></span>
         </a>
       </div>
+      <a class="gamme-all" href="gallery.html?v=man">Toutes les réalisations MAN (3)<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h14M9 2l6 6-6 6"/></svg></a>
     </div>
+
+    <div class="gamme-panel" id="gpanel-jac" role="tabpanel" aria-labelledby="gtab-jac">
+      <p class="text-brand-mist text-sm mb-5">Minibus JAC de 10 places, aménagé pour le transport touristique.</p>
+      <div class="gamme-row">
+        <a class="gamme-card" href="gallery.html?u=tourisme&amp;v=jac&amp;p=10" aria-label="JAC — Transport touristique, 10 places : voir l'aménagement dans la galerie">
+          <span class="gamme-card-media"><img src="assets/opt/realisations/transport-touristique-tt/jac-10p-c/1-600.webp" alt="" loading="lazy" width="600" height="400"><span class="gamme-card-seats">10 places</span></span>
+          <span class="gamme-card-body"><span class="gamme-card-name">Transport touristique</span><span class="gamme-card-sub">1 aménagement</span></span>
+        </a>
+      </div>
+      <a class="gamme-all" href="gallery.html?v=jac">Toutes les réalisations JAC (1)<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h14M9 2l6 6-6 6"/></svg></a>
+    </div>
+    <!-- /gammes -->
 
     <div data-reveal class="mt-10 text-center">
       <a href="services-vehicule.html" class="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-brand-line text-brand-blue font-medium hover:border-brand-blue hover:bg-brand-blue/[0.03] transition-colors">
@@ -943,32 +1028,32 @@
 
       <!-- Left — display image + swatches + thumbs -->
       <div data-reveal>
-        <!-- Display image (crossfade) -->
+        <!-- Display image (crossfade): the Sprinter Luxe range, one interior per colour -->
         <div class="nej-display" id="nej-display" aria-label="Sprinter Luxe — aperçu coloris">
-          <a class="nej-link" href="gallery.html?v=sprinter" aria-label="Voir les Sprinter dans la galerie"></a>
+          <a class="nej-link" id="nej-link" href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=tabacco" aria-label="Voir le Sprinter Luxe Tabacco dans la galerie"></a>
           <img class="nej-img active" id="nej-img-tabaco" data-nej-variant="tabaco"
-               src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/4-1400.webp"
-               alt="Sprinter Luxe — Tabaco" loading="lazy" width="1000" height="562">
+               src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-tabacco-17-p/3-1400.webp"
+               alt="Sprinter Luxe — Tabacco" loading="lazy" width="1400" height="933">
           <img class="nej-img" id="nej-img-noir" data-nej-variant="noir"
-               src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Noir/1-1400.webp"
-               alt="Sprinter Luxe — Noir" loading="lazy" width="1000" height="562">
+               src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/5-1400.webp"
+               alt="Sprinter Luxe — Noir" loading="lazy" width="1400" height="933">
           <img class="nej-img" id="nej-img-gris" data-nej-variant="gris"
-               src="assets/opt/Mercedes Sprinter - Project/MB - Premuim Gris Cuire/1-1400.webp"
-               alt="Sprinter Luxe — Gris" loading="lazy" width="1000" height="562">
+               src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-gris-cuire-17-p/3-1400.webp"
+               alt="Sprinter Luxe — Gris cuir" loading="lazy" width="1400" height="933">
           <img class="nej-img" id="nej-img-bordo" data-nej-variant="bordo"
-               src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/2-1400.webp"
-               alt="Sprinter Luxe — Bordo" loading="lazy" width="1000" height="562">
+               src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/2-1400.webp"
+               alt="Sprinter Luxe — Bordo" loading="lazy" width="1400" height="933">
         </div>
 
-        <!-- Swatches row + caption + lightbox trigger -->
+        <!-- Swatches row + caption + lightbox trigger; data-href is the gallery filter for that colour -->
         <div class="flex items-center gap-4 flex-wrap mt-5">
           <div class="flex items-center gap-2.5" role="group" aria-label="Choisir un coloris">
-            <button class="nej-swatch active" data-nej-variant="tabaco" aria-label="Coloris Tabaco"  style="background:#8B5E3C;"></button>
-            <button class="nej-swatch"        data-nej-variant="noir"   aria-label="Coloris Noir"   style="background:#1A1A1A;"></button>
-            <button class="nej-swatch"        data-nej-variant="gris"   aria-label="Coloris Gris"   style="background:#9CA3AF;"></button>
-            <button class="nej-swatch"        data-nej-variant="bordo"  aria-label="Coloris Bordo"  style="background:#6B1A2A;"></button>
+            <button class="nej-swatch active" data-nej-variant="tabaco" data-label="Tabacco" data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=tabacco" aria-label="Coloris Tabacco" style="background:#8B5A33;"></button>
+            <button class="nej-swatch" data-nej-variant="noir" data-label="Noir" data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=noir" aria-label="Coloris Noir" style="background:#1C1C22;"></button>
+            <button class="nej-swatch" data-nej-variant="gris" data-label="Gris cuir" data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=gris" aria-label="Coloris Gris cuir" style="background:#8A8A94;"></button>
+            <button class="nej-swatch" data-nej-variant="bordo" data-label="Bordo" data-href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=bordo" aria-label="Coloris Bordo" style="background:#6E1F2E;"></button>
           </div>
-          <span class="text-sm font-medium text-brand-ink">Sprinter Luxe — <span id="nej-color-name">Tabaco</span></span>
+          <span class="text-sm font-medium text-brand-ink">Sprinter Luxe — <span id="nej-color-name">Tabacco</span></span>
           <button id="nej-lb-open" class="ml-auto text-xs font-medium text-brand-purple underline underline-offset-2 hover:text-brand-blue transition-colors">
             Voir en grand
           </button>
@@ -976,69 +1061,69 @@
 
         <!-- Thumbnail row per variant -->
         <div class="nej-thumb-row" id="nej-thumb-row">
-          <!-- Tabaco thumbs — Sprinter VIP Rafi -->
+          <!-- Tabacco — Sprinter Luxe Tabacco, 17 places -->
           <button class="nej-thumb ring" data-nej-variant="tabaco"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/5-1400.webp"
-            data-nej-lb-cap="Sprinter Luxe — Tabaco · Vue 1" aria-label="Tabaco vue 1">
-            <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/5-600.webp" alt="" loading="lazy" width="160" height="120">
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-tabacco-17-p/2-1400.webp"
+            data-nej-lb-cap="Sprinter Luxe — Tabacco · Vue 1" aria-label="Tabacco vue 1">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-tabacco-17-p/2-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
           <button class="nej-thumb" data-nej-variant="tabaco"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/6-1400.webp"
-            data-nej-lb-cap="Sprinter Luxe — Tabaco · Vue 2" aria-label="Tabaco vue 2">
-            <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/6-600.webp" alt="" loading="lazy" width="160" height="120">
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-tabacco-17-p/6-1400.webp"
+            data-nej-lb-cap="Sprinter Luxe — Tabacco · Vue 2" aria-label="Tabacco vue 2">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-tabacco-17-p/6-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
           <button class="nej-thumb" data-nej-variant="tabaco"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/7-1400.webp"
-            data-nej-lb-cap="Sprinter Luxe — Tabaco · Vue 3" aria-label="Tabaco vue 3">
-            <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/7-600.webp" alt="" loading="lazy" width="160" height="120">
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-tabacco-17-p/5-1400.webp"
+            data-nej-lb-cap="Sprinter Luxe — Tabacco · Vue 3" aria-label="Tabacco vue 3">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-tabacco-17-p/5-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
-          <!-- Noir thumbs (hidden until selected) — Sprinter Luxe Noir -->
+          <!-- Noir — Sprinter Luxe Noir, 17 places (hidden until selected) -->
           <button class="nej-thumb" data-nej-variant="noir" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Noir/2-1400.webp"
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/3-1400.webp"
             data-nej-lb-cap="Sprinter Luxe — Noir · Vue 1" aria-label="Noir vue 1">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Noir/2-600.webp" alt="" loading="lazy" width="160" height="120">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/3-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
           <button class="nej-thumb" data-nej-variant="noir" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Noir/3-1400.webp"
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/7-1400.webp"
             data-nej-lb-cap="Sprinter Luxe — Noir · Vue 2" aria-label="Noir vue 2">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Noir/3-600.webp" alt="" loading="lazy" width="160" height="120">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/7-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
           <button class="nej-thumb" data-nej-variant="noir" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Noir/4-1400.webp"
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/6-1400.webp"
             data-nej-lb-cap="Sprinter Luxe — Noir · Vue 3" aria-label="Noir vue 3">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Noir/4-600.webp" alt="" loading="lazy" width="160" height="120">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-luxe-noir-17-p/6-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
-          <!-- Gris thumbs — Sprinter Premium Gris Cuir -->
+          <!-- Gris cuir — Sprinter Luxe Gris cuir, 17 places (hidden until selected) -->
           <button class="nej-thumb" data-nej-variant="gris" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Premuim Gris Cuire/2-1400.webp"
-            data-nej-lb-cap="Sprinter Luxe — Gris · Vue 1" aria-label="Gris vue 1">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Premuim Gris Cuire/2-600.webp" alt="" loading="lazy" width="160" height="120">
-          </button>
-          <button class="nej-thumb" data-nej-variant="gris" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Premuim Gris Cuire/3-1400.webp"
-            data-nej-lb-cap="Sprinter Luxe — Gris · Vue 2" aria-label="Gris vue 2">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Premuim Gris Cuire/3-600.webp" alt="" loading="lazy" width="160" height="120">
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-gris-cuire-17-p/1-1400.webp"
+            data-nej-lb-cap="Sprinter Luxe — Gris cuir · Vue 1" aria-label="Gris cuir vue 1">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-gris-cuire-17-p/1-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
           <button class="nej-thumb" data-nej-variant="gris" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Premuim Gris Cuire/4-1400.webp"
-            data-nej-lb-cap="Sprinter Luxe — Gris · Vue 3" aria-label="Gris vue 3">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Premuim Gris Cuire/4-600.webp" alt="" loading="lazy" width="160" height="120">
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-gris-cuire-17-p/6-1400.webp"
+            data-nej-lb-cap="Sprinter Luxe — Gris cuir · Vue 2" aria-label="Gris cuir vue 2">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-gris-cuire-17-p/6-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
-          <!-- Bordo thumbs — Sprinter Luxe Bordo -->
+          <button class="nej-thumb" data-nej-variant="gris" style="display:none"
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-gris-cuire-17-p/5-1400.webp"
+            data-nej-lb-cap="Sprinter Luxe — Gris cuir · Vue 3" aria-label="Gris cuir vue 3">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-gris-cuire-17-p/5-600.webp" alt="" loading="lazy" width="160" height="107">
+          </button>
+          <!-- Bordo — Sprinter Luxe Bordo, 17 places (hidden until selected) -->
           <button class="nej-thumb" data-nej-variant="bordo" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/3-1400.webp"
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/6-1400.webp"
             data-nej-lb-cap="Sprinter Luxe — Bordo · Vue 1" aria-label="Bordo vue 1">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/3-600.webp" alt="" loading="lazy" width="160" height="120">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/6-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
           <button class="nej-thumb" data-nej-variant="bordo" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/4-1400.webp"
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/3-1400.webp"
             data-nej-lb-cap="Sprinter Luxe — Bordo · Vue 2" aria-label="Bordo vue 2">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/4-600.webp" alt="" loading="lazy" width="160" height="120">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/3-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
           <button class="nej-thumb" data-nej-variant="bordo" style="display:none"
-            data-nej-lb-src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/5-1400.webp"
+            data-nej-lb-src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/5-1400.webp"
             data-nej-lb-cap="Sprinter Luxe — Bordo · Vue 3" aria-label="Bordo vue 3">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/5-600.webp" alt="" loading="lazy" width="160" height="120">
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/5-600.webp" alt="" loading="lazy" width="160" height="107">
           </button>
         </div>
       </div>
@@ -1048,8 +1133,8 @@
         <!-- Premium card -->
         <div class="rounded-2xl overflow-hidden border border-brand-line bg-white">
           <div class="overflow-hidden" style="aspect-ratio:16/10;">
-            <img src="assets/opt/Mercedes Sprinter - Project/MB - Sprinter Premuim/4-600.webp"
-                 alt="Sprinter Premium — intérieur luxe" loading="lazy" width="640" height="400"
+            <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-sprinter-premuim-17-p/4-600.webp"
+                 alt="Sprinter Premium — intérieur luxe" loading="lazy" width="600" height="400"
                  class="w-full h-full object-cover">
           </div>
           <div class="p-5">
@@ -1061,7 +1146,7 @@
           </div>
         </div>
         <!-- CTAs -->
-        <a href="gallery.html?v=sprinter"
+        <a href="gallery.html?v=mercedes"
            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-brand-blue to-brand-purple text-white font-medium text-sm shadow-lg shadow-brand-blue/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
           Voir les réalisations Mercedes
           <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 8h14M9 2l6 6-6 6"/></svg>
@@ -1108,8 +1193,8 @@
     <div class="real-mosaic" id="realisations-grid">
 
       <!-- 1 · big · Auto Nejma -->
-      <a class="real-tile tile-big" data-brand="auto-nejma" data-reveal href="gallery.html?v=sprinter">
-        <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/2-600.webp"
+      <a class="real-tile tile-big" data-brand="auto-nejma" data-reveal href="gallery.html?u=vip-special&amp;v=mercedes">
+        <img src="assets/opt/realisations/special-vip/mb-sprinter-vip-rafi/2-600.webp"
              alt="Aménagement intérieur — Sprinter VIP Rafi, Auto Nejma" loading="lazy" width="900" height="675">
         <div class="tile-overlay">
           <p class="tile-brand">Auto Nejma</p>
@@ -1119,8 +1204,8 @@
       </a>
 
       <!-- 2 · sq · Mercedes -->
-      <a class="real-tile tile-sq" data-brand="mercedes" data-reveal data-delay="1" href="gallery.html?v=sprinter">
-        <img src="assets/opt/Mercedes Sprinter - Project/MB - Sprinter Premuim/1-600.webp"
+      <a class="real-tile tile-sq" data-brand="mercedes" data-reveal data-delay="1" href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=noir">
+        <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-sprinter-premuim-17-p/1-600.webp"
              alt="Mercedes-Benz Sprinter Premium — habitacle" loading="lazy" width="600" height="600">
         <div class="tile-overlay">
           <p class="tile-brand">Mercedes-Benz</p>
@@ -1130,8 +1215,8 @@
       </a>
 
       <!-- 3 · tall · Volkswagen -->
-      <a class="real-tile tile-tall" data-brand="volkswagen" data-reveal data-delay="2" href="gallery.html?v=crafter">
-        <img src="assets/opt/Volkswagen Crafter/4_VW Model 14 - 20 P/1-600.webp"
+      <a class="real-tile tile-tall" data-brand="volkswagen" data-reveal data-delay="2" href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=20">
+        <img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-14-20-p-ok/1-600.webp"
              alt="Volkswagen Crafter 20 places — aménagement intérieur" loading="lazy" width="500" height="800">
         <div class="tile-overlay">
           <p class="tile-brand">Volkswagen</p>
@@ -1141,8 +1226,8 @@
       </a>
 
       <!-- 4 · sq · Mercedes -->
-      <a class="real-tile tile-sq" data-brand="mercedes" data-reveal data-delay="1" href="gallery.html?v=sprinter">
-        <img src="assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/1-600.webp"
+      <a class="real-tile tile-sq" data-brand="mercedes" data-reveal data-delay="1" href="gallery.html?u=tourisme&amp;v=mercedes&amp;p=17&amp;c=bordo">
+        <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/2-mb-luxe-bordo-17-p/1-600.webp"
              alt="Mercedes-Benz Sprinter Luxe Bordo — sellerie cuir" loading="lazy" width="600" height="600">
         <div class="tile-overlay">
           <p class="tile-brand">Mercedes-Benz</p>
@@ -1152,8 +1237,8 @@
       </a>
 
       <!-- 5 · wide · Auto Nejma -->
-      <a class="real-tile tile-wide" data-brand="auto-nejma" data-reveal data-delay="2" href="gallery.html?v=sprinter">
-        <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP LIGHT/1-600.webp"
+      <a class="real-tile tile-wide" data-brand="auto-nejma" data-reveal data-delay="2" href="gallery.html?u=vip&amp;v=mercedes">
+        <img src="assets/opt/realisations/vip/mercedes-benz/1-mb-sprinter-vip-light/1-600.webp"
              alt="Sprinter VIP Light — habitacle Auto Nejma" loading="lazy" width="900" height="450">
         <div class="tile-overlay">
           <p class="tile-brand">Auto Nejma</p>
@@ -1162,42 +1247,42 @@
         </div>
       </a>
 
-      <!-- 6 · sq · Fiat (aucun véhicule Fiat en stock — aménagement premium équivalent) -->
-      <a class="real-tile tile-sq" data-brand="fiat" data-reveal data-delay="3" href="gallery.html?v=master">
-        <img src="assets/opt/Volkswagen Crafter/9_VW Model 7 - 18 P/1-600.webp"
-             alt="Aménagement utilitaire premium — habitacle" loading="lazy" width="600" height="600">
+      <!-- 6 · sq · Fiat -->
+      <a class="real-tile tile-sq" data-brand="fiat" data-reveal data-delay="3" href="gallery.html?u=personnel&amp;v=fiat&amp;p=14">
+        <img src="assets/opt/realisations/transport-personnel-tp/fiat-ducato/2-fiat-ducato-transport-touristique-14p-m3/3-600.webp"
+             alt="Fiat Ducato 14 places — transport de personnel" loading="lazy" width="600" height="600">
         <div class="tile-overlay">
           <p class="tile-brand">Fiat</p>
-          <h3 class="tile-title">Aménagement utilitaire premium</h3>
-          <p class="tile-type">Aménagement</p>
+          <h3 class="tile-title">Ducato 14 places</h3>
+          <p class="tile-type">Transport de personnel</p>
         </div>
       </a>
 
       <!-- 7 · sq · Iveco -->
-      <a class="real-tile tile-sq" data-brand="iveco" data-reveal data-delay="3" href="gallery.html?v=iveco">
-        <img src="assets/opt/Minibus Iveco/2-600.webp"
-             alt="Minibus Iveco — intérieur VIP" loading="lazy" width="600" height="600">
+      <a class="real-tile tile-sq" data-brand="iveco" data-reveal data-delay="3" href="gallery.html?u=tourisme&amp;v=iveco">
+        <img src="assets/opt/realisations/transport-touristique-tt/iveco/1-minibus-iveco-32-p-g-ch-transport-touristique/2-600.webp"
+             alt="Minibus Iveco — intérieur grand tourisme" loading="lazy" width="600" height="600">
         <div class="tile-overlay">
           <p class="tile-brand">Iveco</p>
-          <h3 class="tile-title">Minibus VIP</h3>
+          <h3 class="tile-title">Minibus grand tourisme</h3>
           <p class="tile-type">Aménagement intérieur</p>
         </div>
       </a>
 
-      <!-- 8 · tall · Fiat (aucun véhicule Fiat en stock — aménagement premium équivalent) -->
-      <a class="real-tile tile-tall" data-brand="fiat" data-reveal data-delay="2" href="gallery.html?v=master">
-        <img src="assets/opt/Volkswagen Crafter/7_VW Model 11 - 17 P/1-600.webp"
-             alt="Sellerie et finitions sur mesure — habitacle" loading="lazy" width="500" height="800">
+      <!-- 8 · tall · Fiat -->
+      <a class="real-tile tile-tall" data-brand="fiat" data-reveal data-delay="2" href="gallery.html?u=pmr&amp;v=fiat">
+        <img src="assets/opt/realisations/disability-vehicule/1-fiat-ducato-disability-vehicle-10p/2-600.webp"
+             alt="Fiat Ducato PMR — accès fauteuil roulant" loading="lazy" width="500" height="800">
         <div class="tile-overlay">
           <p class="tile-brand">Fiat</p>
-          <h3 class="tile-title">Sellerie & finitions sur mesure</h3>
-          <p class="tile-type">Aménagement intérieur</p>
+          <h3 class="tile-title">Ducato PMR</h3>
+          <p class="tile-type">Transport PMR</p>
         </div>
       </a>
 
       <!-- 9 · wide · Volkswagen -->
-      <a class="real-tile tile-wide" data-brand="volkswagen" data-reveal data-delay="3" href="gallery.html?v=crafter">
-        <img src="assets/opt/Volkswagen Crafter/2_VW Model 4 - 18 P/1-600.webp"
+      <a class="real-tile tile-wide" data-brand="volkswagen" data-reveal data-delay="3" href="gallery.html?u=tourisme&amp;v=volkswagen&amp;p=18">
+        <img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-4-18-p-ok/1-600.webp"
              alt="Volkswagen Crafter reconfiguré — aménagement intérieur" loading="lazy" width="900" height="450">
         <div class="tile-overlay">
           <p class="tile-brand">Volkswagen</p>
@@ -1207,7 +1292,7 @@
       </a>
 
       <!-- 10 · sq · MAN -->
-      <a class="real-tile tile-sq" data-brand="man" data-reveal data-delay="4" href="gallery.html?u=tourisme">
+      <a class="real-tile tile-sq" data-brand="man" data-reveal data-delay="4" href="gallery.html?v=man">
         <img src="assets/opt/Intro and main Page pictures/5-600.webp"
              alt="Flotte MAN livrée par BDEA Carrosserie" loading="lazy" width="600" height="600">
         <div class="tile-overlay">
@@ -1218,8 +1303,8 @@
       </a>
 
       <!-- 11 · wide · Auto Nejma -->
-      <a class="real-tile tile-wide" data-brand="auto-nejma" data-reveal data-delay="4" href="gallery.html?v=sprinter">
-        <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Airport Budas/3-600.webp"
+      <a class="real-tile tile-wide" data-brand="auto-nejma" data-reveal data-delay="4" href="gallery.html?u=personnel&amp;v=mercedes">
+        <img src="assets/opt/realisations/transport-personnel-tp/mercedes-benz/mb-airport-budas-transport-personnel/3-600.webp"
              alt="Sprinter navette aéroport — intérieur Auto Nejma" loading="lazy" width="900" height="450">
         <div class="tile-overlay">
           <p class="tile-brand">Auto Nejma</p>
@@ -1597,7 +1682,7 @@
     <p data-reveal data-delay="1" class="mt-3 text-brand-mist text-sm max-w-xl">Deux partenaires constructeurs, avec lesquels nous travaillons sur des projets de transformation de véhicules.</p>
 
     <div data-reveal data-delay="2" class="mt-8 grid sm:grid-cols-2 gap-4 max-w-3xl">
-      <a href="gallery.html?v=sprinter" class="partner-badge">
+      <a href="gallery.html?v=mercedes" class="partner-badge">
         <span class="partner-badge-name">Auto Nejma</span>
         <span class="partner-badge-role">Distributeur agréé Mercedes-Benz au Maroc</span>
         <span class="partner-badge-cta">
@@ -1605,7 +1690,7 @@
           <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 8h14M9 2l6 6-6 6"/></svg>
         </span>
       </a>
-      <a href="gallery.html?v=crafter" class="partner-badge">
+      <a href="gallery.html?v=volkswagen" class="partner-badge">
         <span class="partner-badge-name">Volkswagen CAC</span>
         <span class="partner-badge-role">Crafter, Transporter et utilitaires Volkswagen</span>
         <span class="partner-badge-cta">
@@ -1619,47 +1704,8 @@
   </div>
 </section>
 
-<!-- ===== 6a · Partner 01 — Auto Nejma (before/after slider left, content right) ===== -->
-<section class="py-20 md:py-28 overflow-hidden">
-  <div class="max-w-7xl mx-auto px-5 grid md:grid-cols-2 gap-10 lg:gap-16 items-center partner-block">
-    <!-- Orb + stars -->
-    <div class="partner-orb w-72 h-72 bg-gradient-to-br from-brand-blue/30 to-brand-lilac/20 -top-20 -right-24 hidden md:block" data-speed="0.05" aria-hidden="true"></div>
-    <svg class="stars-motif absolute -right-8 top-12 hidden md:block" width="48" height="48" aria-hidden="true"><polygon points="24,2 29,18 46,18 32,28 37,44 24,34 11,44 16,28 2,18 19,18" fill="#9D8EBF"/></svg>
-
-    <!-- Before/After slider -->
-    <div data-reveal class="ba-slider partner-img-clip aspect-[4/3] rounded-xl overflow-hidden">
-      <!-- Avant — Mercedes Sprinter, extérieur d'origine -->
-      <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Airport Budas/1-600.webp"
-           alt="Mercedes Sprinter — extérieur avant transformation" class="w-full h-full object-cover" loading="lazy" width="800" height="600">
-      <div class="ba-after">
-        <!-- Après — Sprinter VIP Rafi, habitacle transformé -->
-        <img src="assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/1-600.webp"
-             alt="Sprinter VIP Rafi — intérieur après transformation" loading="lazy" width="800" height="600" style="width:100%;height:100%;object-fit:cover;">
-      </div>
-      <div class="ba-handle"></div>
-      <span class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 text-[0.65rem] font-medium tracking-wider uppercase text-white/70 bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full pointer-events-none">Glissez pour voir la transformation</span>
-    </div>
-
-    <!-- Content -->
-    <div>
-      <p data-reveal class="text-xs font-semibold tracking-[0.2em] uppercase text-brand-purple mb-2">Partenaire</p>
-      <span data-reveal data-delay="1" class="font-display font-bold text-brand-lilac/30 text-6xl md:text-7xl leading-none select-none" aria-hidden="true">01</span>
-      <h3 data-reveal data-delay="1" class="font-display font-semibold text-brand-ink text-3xl md:text-4xl leading-tight -mt-4 md:-mt-6">Auto Nejma</h3>
-      <p data-reveal data-delay="1" class="mt-1 font-mono text-xs text-brand-purple">Distributeur agréé Mercedes-Benz au Maroc</p>
-      <p data-reveal data-delay="2" class="mt-4 text-brand-mist leading-relaxed">
-        L'un de nos partenaires stratégiques et distributeur agréé Mercedes-Benz au Maroc. Nous collaborons sur des projets de transformation de véhicules spécialisés tout en respectant les standards de qualité du constructeur.
-      </p>
-      <div data-reveal data-delay="3" class="flex flex-wrap items-center gap-x-5 gap-y-3 mt-6">
-        <a href="gallery.html?v=sprinter" class="partner-cta inline-flex items-center gap-2 px-6 py-3 rounded-full border border-brand-line text-brand-blue font-medium text-sm hover:border-brand-blue hover:bg-brand-blue/[0.03] transition-colors">
-          Voir les réalisations
-          <svg class="arrow w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 8h14M9 2l6 6-6 6"/></svg>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== 6b · Partner 02 — Volkswagen (content left, shaped image right, offset) ===== -->
+<!-- ===== 6a · Partner 01 — Volkswagen (content left, shaped image right, offset).
+     Auto Nejma has its own section above (Partenariat Auto Nejma × BDEA). ===== -->
 <section class="py-20 md:py-28 bg-white overflow-hidden">
   <div class="max-w-7xl mx-auto px-5 grid md:grid-cols-2 gap-10 lg:gap-16 items-center partner-block">
     <!-- Orb + stars (right side, bleeding off edge) -->
@@ -1669,13 +1715,13 @@
     <!-- Content (left) -->
     <div class="order-2 md:order-1">
       <p data-reveal class="text-xs font-semibold tracking-[0.2em] uppercase text-brand-purple mb-2">Partenaire</p>
-      <span data-reveal data-delay="1" class="font-display font-bold text-brand-lilac/25 text-6xl md:text-7xl leading-none select-none" aria-hidden="true">02</span>
+      <span data-reveal data-delay="1" class="font-display font-bold text-brand-lilac/25 text-6xl md:text-7xl leading-none select-none" aria-hidden="true">01</span>
       <h3 data-reveal data-delay="1" class="font-display font-semibold text-brand-ink text-3xl md:text-4xl leading-tight -mt-4 md:-mt-6">Volkswagen CAC</h3>
       <p data-reveal data-delay="1" class="mt-1 font-mono text-xs text-brand-purple">Partenaire</p>
       <p data-reveal data-delay="2" class="mt-4 text-brand-mist leading-relaxed">
         Transformation et aménagement de véhicules Volkswagen — du Crafter au Transporter — adaptés aux besoins spécifiques de chaque client.
       </p>
-      <a data-reveal data-delay="3" href="gallery.html?v=crafter" class="partner-cta inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-full border border-brand-line text-brand-blue font-medium text-sm hover:border-brand-blue hover:bg-brand-blue/[0.03] transition-colors">
+      <a data-reveal data-delay="3" href="gallery.html?v=volkswagen" class="partner-cta inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-full border border-brand-line text-brand-blue font-medium text-sm hover:border-brand-blue hover:bg-brand-blue/[0.03] transition-colors">
         Voir les réalisations
         <svg class="arrow w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 8h14M9 2l6 6-6 6"/></svg>
       </a>
@@ -1684,7 +1730,7 @@
     <!-- Image (right, clipped + offset) -->
     <div data-reveal class="order-1 md:order-2 md:translate-y-8 overflow-hidden partner-img-clip-r aspect-[4/3] rounded-xl">
       <div class="partner-sheen rounded-xl"></div>
-      <img src="assets/opt/Volkswagen Crafter/11_VW Model 1 - 17 P/1-600.webp"
+      <img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-1-17-p-ok/1-600.webp"
            alt="Volkswagen Crafter — aménagement intérieur premium" class="partner-visual w-full h-full object-cover" loading="lazy" width="800" height="600">
     </div>
   </div>
@@ -1700,9 +1746,9 @@
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
       <!-- Card 1 -->
-      <a data-reveal class="service-card group rounded-2xl overflow-hidden border border-brand-line bg-white" href="gallery.html?u=tourisme">
+      <a data-reveal class="service-card group rounded-2xl overflow-hidden border border-brand-line bg-white" href="gallery.html?u=tourisme,personnel,scolaire">
         <div class="aspect-[4/3] overflow-hidden">
-          <img src="assets/opt/Minibus Iveco/3-600.webp"
+          <img src="assets/opt/realisations/transport-touristique-tt/iveco/1-minibus-iveco-32-p-g-ch-transport-touristique/3-600.webp"
                alt="Autobus — aménagement intérieur" class="w-full h-full object-cover" loading="lazy" width="600" height="450">
         </div>
         <div class="p-5">
@@ -1712,9 +1758,9 @@
       </a>
 
       <!-- Card 2 -->
-      <a data-reveal data-delay="1" class="service-card group rounded-2xl overflow-hidden border border-brand-line bg-white" href="gallery.html?v=crafter">
+      <a data-reveal data-delay="1" class="service-card group rounded-2xl overflow-hidden border border-brand-line bg-white" href="gallery.html?v=volkswagen">
         <div class="aspect-[4/3] overflow-hidden">
-          <img src="assets/opt/Volkswagen Crafter/10_VW Model 5 - 18 P/2-600.webp"
+          <img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-5-18-p-ok/2-600.webp"
                alt="Van — agencement intérieur sur mesure" class="w-full h-full object-cover" loading="lazy" width="600" height="450">
         </div>
         <div class="p-5">
@@ -1724,7 +1770,7 @@
       </a>
 
       <!-- Card 3 -->
-      <a data-reveal data-delay="2" class="service-card group rounded-2xl overflow-hidden border border-brand-line bg-white" href="gallery.html?u=atelier">
+      <a data-reveal data-delay="2" class="service-card group rounded-2xl overflow-hidden border border-brand-line bg-white" href="services-carrosserie.html">
         <div class="aspect-[4/3] overflow-hidden">
           <img src="assets/opt/Employees pictures/Soudeur/1-600.webp"
                alt="Fabrication de carrosserie — soudure" class="w-full h-full object-cover" loading="lazy" width="600" height="450">
@@ -1736,7 +1782,7 @@
       </a>
 
       <!-- Card 4 -->
-      <a data-reveal data-delay="3" class="service-card group rounded-2xl overflow-hidden border border-brand-line bg-white" href="gallery.html?u=atelier">
+      <a data-reveal data-delay="3" class="service-card group rounded-2xl overflow-hidden border border-brand-line bg-white" href="services-amenagement.html">
         <div class="aspect-[4/3] overflow-hidden">
           <img src="assets/opt/Employees pictures/Electricity/1-600.webp"
                alt="Équipements et accessoires automobile" class="w-full h-full object-cover" loading="lazy" width="600" height="450">
@@ -1787,7 +1833,7 @@
 
       <!-- Panel 2 · Réalisations -->
       <a href="#realisations" class="exp-panel" role="listitem" aria-label="Nos réalisations">
-        <img src="assets/opt/Volkswagen Crafter/1_VW Model 10 - 17 P/1-600.webp"
+        <img src="assets/opt/realisations/transport-touristique-tt/volkswagen/volkswagen-latest-models/vw-model-10-17-p-ok/1-600.webp"
              alt="" loading="lazy" width="800" height="1000" aria-hidden="true">
         <div class="exp-overlay" aria-hidden="true"></div>
         <span class="exp-label-vert" aria-hidden="true">Réalisations</span>
@@ -1803,7 +1849,7 @@
 
       <!-- Panel 3 · Partenaires -->
       <a href="#partenaires" class="exp-panel" role="listitem" aria-label="Nos partenaires">
-        <img src="assets/opt/Mercedes Sprinter - Project/MB - Sprinter Premuim/5-600.webp"
+        <img src="assets/opt/realisations/transport-touristique-tt/mercedes-sprinter/1-mb-sprinter-premuim-17-p/5-600.webp"
              alt="" loading="lazy" width="800" height="1000" aria-hidden="true">
         <div class="exp-overlay" aria-hidden="true"></div>
         <span class="exp-label-vert" aria-hidden="true">Partenaires</span>
@@ -2202,11 +2248,22 @@ document.addEventListener('DOMContentLoaded', function () {
   var nejImgs       = Array.from(document.querySelectorAll('.nej-img'));
   var nejThumbs     = Array.from(document.querySelectorAll('.nej-thumb'));
   var nejColorName  = document.getElementById('nej-color-name');
-  var nejNames      = { tabaco:'Tabaco', noir:'Noir', gris:'Gris', bordo:'Bordo' };
+  var nejLink       = document.getElementById('nej-link');
 
   function activateNejVariant(v) {
-    nejSwatches.forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-nej-variant') === v); });
+    var swatch = null;
+    nejSwatches.forEach(function (s) {
+      var on = s.getAttribute('data-nej-variant') === v;
+      s.classList.toggle('active', on);
+      if (on) swatch = s;
+    });
     nejImgs.forEach(function (img)   { img.classList.toggle('active', img.getAttribute('data-nej-variant') === v); });
+    /* The photo opens the gallery on this colour. */
+    var label = swatch ? swatch.getAttribute('data-label') : v;
+    if (nejLink && swatch) {
+      nejLink.href = swatch.getAttribute('data-href');
+      nejLink.setAttribute('aria-label', 'Voir le Sprinter Luxe ' + label + ' dans la galerie');
+    }
     var first = true;
     nejThumbs.forEach(function (t) {
       var match = t.getAttribute('data-nej-variant') === v;
@@ -2214,7 +2271,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (match) { t.classList.toggle('ring', first); first = false; }
       else { t.classList.remove('ring'); }
     });
-    if (nejColorName) nejColorName.textContent = nejNames[v] || v;
+    if (nejColorName) nejColorName.textContent = label;
   }
 
   nejSwatches.forEach(function (s) {

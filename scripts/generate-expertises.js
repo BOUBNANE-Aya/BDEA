@@ -5,12 +5,13 @@ const path = require('path');
 const sharp = require('sharp');
 
 const IMG = path.join(__dirname, '..', 'assets', 'images');
+const NEW = 'new version/Transport Touristique (TT)/';
 const OUT = path.join(IMG, 'expertises');
 
 const sources = {
-  'autobus':     'Minibus Iveco/4.png',
-  'vans':        'Volkswagen Crafter/6_VW Model 12 - 17 P/2.png',
-  'fabrication': 'Employees pictures/Soudeur/4.png',
+  'autobus':     NEW + 'Iveco/1_Minibus Iveco -  32 P + G + CH - Transport Touristique/4.png',
+  'vans':        NEW + 'Volkswagen/Volkswagen Latest Models/VW Model 12 - 17 P - OK/2.png',
+  'fabrication': 'Employees pictures/Soudeur/4.webp',
 };
 
 async function run() {

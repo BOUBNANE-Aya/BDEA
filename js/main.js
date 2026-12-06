@@ -5,122 +5,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Resolve the client's image library for every existing gallery surface. */
-  const imageSets = {
-    sprinter: [
-      'assets/opt/Mercedes Sprinter - Project/MB - Sprinter Premuim/1-600.webp',
-      'assets/opt/Mercedes Sprinter - Project/MB - Luxe Bordo/1-600.webp',
-      'assets/opt/Mercedes Sprinter - Project/MB - Luxe Marron/1-600.webp',
-      'assets/opt/Mercedes Sprinter - Project/MB - Luxe Noir/1-600.webp',
-      'assets/opt/Mercedes Sprinter - Project/MB - Premuim Gris Cuire/1-600.webp',
-      'assets/opt/Mercedes Sprinter - Special/MB - Tourer Model 1/1-600.webp'
-    ],
-    crafter: [
-      'assets/opt/Volkswagen Crafter/1_VW Model 10 - 17 P/1-600.webp',
-      'assets/opt/Volkswagen Crafter/2_VW Model 4 - 18 P/1-600.webp',
-      'assets/opt/Volkswagen Crafter/3_VW Model 8 - 18 p/1-600.webp',
-      'assets/opt/VW Crafter New Model 2026/VW Crafter - Black/1-600.webp',
-      'assets/opt/VW Crafter New Model 2026/VW Crafter - Broown/1-600.webp',
-      'assets/opt/VW Crafter New Model 2026/VW Crafter - Red/1-600.webp'
-    ],
-    master: [
-      'assets/opt/Renault Master/Renault Master - Model 1/1-600.webp',
-      'assets/opt/Renault Master/Renault Master - Model 2/1-600.webp',
-      'assets/opt/Renault Master/Renault Master - Model 1/2-600.webp'
-    ],
-    autres: [
-      'assets/opt/Minibus Iveco/1-600.webp',
-      'assets/opt/Minibus Iveco/2-600.webp',
-      'assets/opt/Jac - Marron/1-600.webp'
-    ],
-    autoNejma: [
-      'assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Airport Budas/1-600.webp',
-      'assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP LIGHT/1-600.webp',
-      'assets/opt/Mercedes Sprinter - Special with Auto Nejma/MB - Sprinter VIP Rafi/1-600.webp'
-    ],
-    intro: [
-      'assets/opt/Intro and main Page pictures/1-600.webp',
-      'assets/opt/Intro and main Page pictures/2-600.webp',
-      'assets/opt/Intro and main Page pictures/3-600.webp',
-      'assets/opt/Intro and main Page pictures/4-600.webp',
-      'assets/opt/Intro and main Page pictures/5-600.webp',
-      'assets/opt/Intro and main Page pictures/6-600.webp'
-    ]
-  };
-
-  const toPartnerPath = (path) => window.location.pathname.includes('/partenaires/') ? '../' + path : path;
-  const chooseImage = (key, index) => toPartnerPath(imageSets[key] && imageSets[key][index % imageSets[key].length] || imageSets.intro[index % imageSets.intro.length]);
-  const serviceImage = (label, index) => {
-    const value = label.toLowerCase();
-    if (value.includes('sprinter') || value.includes('vip')) return chooseImage('sprinter', index);
-    if (value.includes('crafter') || value.includes('midibus')) return chooseImage('crafter', index);
-    if (value.includes('master')) return chooseImage('master', index);
-    if (value.includes('iveco') || value.includes('minibus') || value.includes('autocar')) return chooseImage('autres', index);
-    return chooseImage('intro', index);
-  };
-
-  const replaceClientImages = () => {
-    let fallbackIndex = 0;
-    document.querySelectorAll('img, video').forEach((media) => {
-      const current = media.getAttribute('src') || media.getAttribute('poster') || '';
-      const isPlaceholder = /unsplash|optimized\//.test(current);
-      if (!isPlaceholder) return;
-
-      const tile = media.closest('.real-tile');
-      const gamme = media.closest('.gamme-card');
-      const variant = media.closest('[data-nej-variant]') || media;
-      const alt = (media.getAttribute('alt') || media.getAttribute('aria-label') || '').toLowerCase();
-      let path;
-
-      if (variant.hasAttribute('data-nej-variant')) {
-        const variantMap = { tabaco: 'autoNejma', noir: 'sprinter', gris: 'sprinter', bordo: 'sprinter' };
-        path = chooseImage(variantMap[variant.getAttribute('data-nej-variant')] || 'autoNejma', fallbackIndex);
-      } else if (tile && tile.dataset.cat) {
-        const categoryMap = {
-          touristique: 'sprinter', personnel: 'master', scolaire: 'crafter', vip: 'sprinter', caravane: 'master',
-          minibus: 'autres', midibus: 'crafter', autocar: 'autres', rallongement: 'intro'
-        };
-        path = chooseImage(categoryMap[tile.dataset.cat] || tile.dataset.cat, fallbackIndex);
-      } else if (tile && tile.dataset.brand) {
-        const brandMap = { 'auto-nejma': 'autoNejma', mercedes: 'sprinter', volkswagen: 'crafter', fiat: 'master', iveco: 'autres', man: 'autres' };
-        path = chooseImage(brandMap[tile.dataset.brand] || 'intro', fallbackIndex);
-      } else if (gamme) {
-        const panel = gamme.closest('.gamme-panel');
-        const panelKey = panel ? panel.id.replace('gpanel-', '') : '';
-        path = chooseImage(panelKey === 'man' || panelKey === 'ducato' ? panelKey === 'ducato' ? 'master' : 'autres' : panelKey || 'intro', fallbackIndex);
-      } else if (document.title.includes('Auto Nejma')) {
-        path = chooseImage('autoNejma', fallbackIndex);
-      } else if (document.title.includes('Mercedes')) {
-        path = chooseImage('sprinter', fallbackIndex);
-      } else if (document.title.includes('Volkswagen')) {
-        path = chooseImage('crafter', fallbackIndex);
-      } else {
-        path = serviceImage(alt, fallbackIndex);
-      }
-
-      /* Cards get the 600px copy; posters and lightbox targets the 1400px one. */
-      const large = path.replace('-600.webp', '-1400.webp');
-      if (media.tagName === 'VIDEO') media.setAttribute('poster', large);
-      else media.setAttribute('src', path);
-      ['data-lb-src', 'data-glb-src', 'data-nej-lb-src'].forEach((attribute) => {
-        if (media.hasAttribute(attribute)) media.setAttribute(attribute, large);
-      });
-      fallbackIndex++;
-    });
-
-    document.querySelectorAll('[data-lb-src], [data-glb-src], [data-nej-lb-src]').forEach((element) => {
-      const childImage = element.querySelector('img');
-      const resolvedChild = childImage && childImage.getAttribute('src');
-      ['data-lb-src', 'data-glb-src', 'data-nej-lb-src'].forEach((attribute) => {
-        if (/unsplash|optimized\//.test(element.getAttribute(attribute) || '')) {
-          const fallback = resolvedChild || chooseImage('intro', fallbackIndex++);
-          element.setAttribute(attribute, fallback.replace('-600.webp', '-1400.webp'));
-        }
-      });
-    });
-  };
-  replaceClientImages();
-
   /* ── Navbar: transparent → solid ── */
   const navbar = document.getElementById('navbar');
   /* Pages name their opening banner #hero or #intro; without a fallback the navbar
@@ -285,13 +169,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const layers = [document.getElementById('shx-a'), document.getElementById('shx-b')];
     const cap    = document.getElementById('shx-cap');
     const count  = document.getElementById('shx-count');
+    const link   = shx.querySelector('.shx-link');
     const total  = thumbs.length;
 
     let index = 0;      // slide currently on the stage
     let front = 0;      // which of the two stage layers is visible
     let timer = null;
 
-    const srcFor = i => 'assets/images/showcase/' + String(i + 1).padStart(2, '0') + '.webp';
+    /* Each rail thumb carries its slide's full-size photo, caption and gallery link
+       (see scripts/generate-home.js). */
+    const srcFor = i => thumbs[i].dataset.src;
 
     /* Slide the rail so the current square sits in the middle of the strip. */
     const centreRail = () => {
@@ -332,6 +219,11 @@ document.addEventListener('DOMContentLoaded', () => {
       else back.onload = reveal;
 
       cap.textContent = text;
+      /* The photo opens the gallery filtered to this slide's model. */
+      if (link && thumbs[index].dataset.href) {
+        link.href = thumbs[index].dataset.href;
+        link.setAttribute('aria-label', 'Voir ' + text + ' dans la galerie');
+      }
       count.innerHTML = '<b>' + String(index + 1).padStart(2, '0') + '</b>&thinsp;/&thinsp;' + total;
       markThumbs();
       centreRail();
